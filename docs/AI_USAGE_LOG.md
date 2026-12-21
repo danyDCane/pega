@@ -1,0 +1,72 @@
+﻿# AI Usage Log & Project Documentation
+
+## 1. AI Usage Overview
+本專案整合了開發進度與 AI 工具使用狀態，致力於高自動化與透明化的作業流程。
+
+### Current Development Status (2026-12-22)
+
+| Item | Current Status |
+|---|---|
+| Primary Coding Tool | Cline |
+| API Provider | Google API |
+| Model 1 | Gemini 3.5 Flash Lite |
+| Model 2 | Gemini 3.1 Flash Lite |
+| Codebase Structure | Initial project skeleton completed |
+| Development Stage | Ready to proceed with pipeline implementation |
+
+*Cline is currently the primary development tool. It connects to Google's API and uses Gemini 3.5 Flash Lite and Gemini 3.1 Flash Lite for coding tasks.*
+
+### AI Tools and Usage Summary
+
+| 工具 | 用途 | 狀態 |
+|---|---|---|
+| Cline | 主要 Coding 與開發 | 主要使用中 |
+| ChatGPT | 架構討論與規劃 | 使用中 |
+| Gemini | 第二意見 | 規劃使用 |
+| VS Code Antigravity | Coding 與 Testing | 曾使用／目前非主力 |
+| Codex | Coding 輔助 | 使用中 |
+| GitHub Copilot | 程式碼補全 | 規劃使用 |
+| Perplexity | 文件搜尋與 Debug | 規劃使用 |
+| Gemini API | Pipeline 實驗結果分析 | 規劃使用 |
+| Gemini CLI | Coding 與 Testing | 已停用，未使用 |
+| Gemini Code Assist | GitHub PR Review | 已停用，未使用 |
+
+---
+
+## 2. Detailed AI Usage Log (History)
+
+| 日期 | 工具 | 階段／目的 | Prompt／AI 回答摘要 | 問題與驗證結果 |
+|---|---|---|---|---|
+| 2026-12-22 | Cline / AI Assistant | 記錄專案 AI 使用紀錄、排查編碼與同步專案狀態 | 修正 AI_USAGE_LOG.md 的 UTF-8 編碼與內容完整性 | 成功恢復並完整保留所有紀錄 |
+| 2026-12-22 | Cline | 建立專案骨架 | 建立資料夾架構與初始設定檔 | 成功建立，未覆蓋既有內容 |
+| 2026-12-21 | ChatGPT | 專案規劃 | 討論 Benchmark Pipeline 規劃 | 無 |
+| 2026-12-21 | ChatGPT | 工具選型 | 查證 Gemini CLI/Assist 資格 | 發現服務停用，資訊過時 |
+| 2026-12-21 | ChatGPT | 專案管理 | 討論跨聊天室資訊共享 | 改用 Project Instructions 管理 |
+| 2026-12-21 | ChatGPT | 紀錄管理 | 討論紀錄維護自動化 | 改採純 Markdown 管理 |
+
+---
+
+## 3. Important Events & Reflections
+
+### Event 1：AI 資訊過時與錯誤確認
+- **問題：** 依賴過時的 AI 資訊導致誤用已停用的工具 (Gemini CLI/Assist)。
+- **改善：** 未來先查詢官方停用公告與更新紀錄，不單純依賴 AI 回答。
+
+### Event 2：跨聊天室資訊共享問題
+- **問題：** 資訊分散在不同聊天室，缺乏一致性。
+- **改善：** 使用 Project Instructions 管理共同專案知識庫。
+
+### Event 3：自動化資源損耗與編碼問題
+- **問題：** 自動化寫入過程中發生中文亂碼，或因覆蓋導致部分歷史紀錄遺失。
+- **改善：** 採用標準 UTF-8 編碼確保文字正確，並由 AI 協助進行結構化整併，確保歷史紀錄與最新進度完整保留。
+
+---
+
+## 4. AI Improvement Log
+
+| 發現的問題 | 改善措施 | 後續驗證方式 |
+|---|---|---|
+| AI 提供過時工具資訊 | 交叉驗證官方公告與文件 | 實際測試服務狀態 |
+| AI 容易受錯誤前提影響 | 強制 AI 獨立查證資訊來源 | 檢查引用的權威性與時效 |
+| 跨對話脈絡缺失 | 統一維護 Project Instructions | 確認資訊同步一致性 |
+| 中文編碼與歷史遺失 | 使用 UTF-8 專屬 API 並完整整併文件 | 檢查檔案內容與檢視無亂碼 |
