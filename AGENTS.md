@@ -4,7 +4,10 @@
 - **Integrity**: Do not fabricate test results or benchmark metrics.
 - **AI Usage Log**: Update `docs/AI_USAGE_LOG.md` whenever AI tools are used for development or modifications.
 - **Reviews**: Place all review reports inside `docs/ai_reviews/`.
-- **API Quota Management**: Avoid sending overly large contexts or batching too many heavy file reads/terminal outputs in a single turn to prevent exceeding Gemini free-tier TPM (Tokens Per Minute) limits. Keep requests concise and modular.
+- **API Quota Management**: Avoid sending overly large contexts or batching too many heavy file reads/terminal outputs in a single turn to prevent exceeding Gemini free-tier TPM limits. Keep requests concise.
+
+
+
 
 ## Project Context & Initialization
 

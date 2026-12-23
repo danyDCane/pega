@@ -36,6 +36,8 @@
 
 
 | 2026-12-23 | Cline + Gemini API | 第三階段 Evaluation Metrics 實作 | 實作 Image/Pixel AUROC 與 AP 指標，並加入完整的輸入驗證（維度、NaN/Inf、非二元標籤、單一類別 AUROC 傳回 NaN 等），同時撰寫對應 Unit Tests (`tests/test_metrics.py`) | 執行 pytest 15 項測試（含 models、datasets、metrics）全數順利通過 |
+| 2026-12-23 | Cline + Gemini API | 第四階段 Evaluation Engine 實作 | 實作 EvaluationEngine 類別，整合 Dataset Adapter、Model Interface 與 Evaluation Metrics，並獨立精準計量 training_time 與 inference_time，撰寫對應 Unit Tests (`tests/test_engine.py`) | 執行 pytest 17 項測試（含 models、datasets、metrics、engine）全數順利通過 |
+
 
 ## 2. Detailed AI Usage Log (History)
 
