@@ -34,10 +34,12 @@
 ---
 
 
+
 ## 2. Detailed AI Usage Log (History)
 
 | 日期 | 工具 | 階段／目的 | Prompt／AI 回答摘要 | 問題與驗證結果 |
 |---|---|---|---|---|
+| 2026-12-23 | Cline + Gemini API | 第二階段 Dataset Adapter + Dummy Dataset 實作 | 建立 BaseDatasetAdapter 與 DummyDatasetAdapter，並撰寫單元測試驗證資料維度、標籤與 Model Integration（無 Data Leakage） | 執行 pytest 7 項測試（含 models 與 datasets）全部順利通過 |
 | 2026-12-23 | Cline + Gemini API | 第一階段 Model Interface + Dummy Model 實作 | 建立 BaseModel 與 DummyModel，並撰寫單元測試驗證維度與輸出 | 執行 pytest 4 項測試全部順利通過 |
 | 2026-12-22 | Git / Cline | 開發環境設定 | 在家用電腦與實驗室電腦兩端設定 Git，實現專案儲存庫的協同開發 | 兩端環境皆已設定完畢並成功與同一 Repository 進行協同作業 |
 | 2026-12-22 | Cline / AI Assistant | 記錄專案 AI 使用紀錄、排查編碼與同步專案狀態 | 修正 AI_USAGE_LOG.md 的 UTF-8 編碼與內容完整性 | 成功恢復並完整保留所有紀錄 |
