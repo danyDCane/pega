@@ -35,6 +35,8 @@
 
 
 
+| 2026-12-23 | Cline + Gemini API | 第三階段 Evaluation Metrics 實作 | 實作 Image/Pixel AUROC 與 AP 指標，並加入完整的輸入驗證（維度、NaN/Inf、非二元標籤、單一類別 AUROC 傳回 NaN 等），同時撰寫對應 Unit Tests (`tests/test_metrics.py`) | 執行 pytest 15 項測試（含 models、datasets、metrics）全數順利通過 |
+
 ## 2. Detailed AI Usage Log (History)
 
 | 日期 | 工具 | 階段／目的 | Prompt／AI 回答摘要 | 問題與驗證結果 |
@@ -65,10 +67,16 @@
 - **問題：** 自動化寫入過程中發生中文亂碼，或因覆蓋導致部分歷史紀錄遺失。
 - **改善：** 採用標準 UTF-8 編碼確保文字正確，並由 AI 協助進行結構化整併，確保歷史紀錄與最新進度完整保留。
 
-### Event 4：跨裝置開發環境設定 (2026-12-22)
-- **事件：** 在家用電腦與實驗室電腦兩端設定 Git。
-- **目的：** 讓雙端環境皆能針對同一個專案儲存庫進行協同開發。
-- **結果：** 雙端皆已順利配置並可透過 Git 版本控制進行協同作業。
+### Event 5：Gemini API 免費額度超限 (Rate Limit Exceeded) (2026-12-23)
+- **事件：** 在短時間內進行多次連續的 tool call 與程式碼編寫互動，觸發了 Google AI Studio 免費版 (Free Tier) 的每分鐘輸入 Token 上限 (`generativelanguage.googleapis.com/generate_content_free_tier_input_token_count`, limit: 250,000 tokens/min)。
+- **問題：** 導致 API 暫時回傳 Quota exceeded 錯誤，中斷操作。
+- **改善措施：**
+  1. 每次回覆與工具呼叫時，盡量精簡不必要的冗長上下文輸出，減少每次請求的 Token 消耗量。
+  2. 規劃任務時採取「一次一個完整階段」的策略，避免在單一回合中塞入過多查詢與修改。
+  3. 若再次遇到 Rate Limit，暫停約 30~60 秒後再繼續。
+- **後續驗證方式：** 監控後續互動頻率與每次呼叫的 Token 量，確保不超出每分鐘免費限額。
+| 2026-12-23 | Cline + Gemini API | API 額度超限排查 | 遭遇 Gemini API 免費額度超限 (Rate Limit Exceeded) 錯誤，分析原因並記錄至 AI_USAGE_LOG.md | 成功記錄並規劃減量策略 |
+
 
 ---
 

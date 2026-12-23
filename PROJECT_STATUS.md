@@ -90,9 +90,9 @@ pega/
 | Model Interface | 已完成 |
 | Dummy Model | 已完成 |
 | Evaluation Engine | 尚未實作 |
-| Evaluation Metrics | 尚未實作 |
+| Evaluation Metrics | 已完成（Image/Pixel AUROC & AP） |
 | CLI Runner | 尚未實作 |
-| Unit Tests | 部分完成（Model 與 Dataset 測試已通過） |
+| Unit Tests | 部分完成（Model、Dataset、Metrics 測試已通過） |
 | Visualization | 尚未實作 |
 
 ## 1.5 AI 工具分工
@@ -127,7 +127,7 @@ pega/
 
 - [x] 定義統一的 Model Interface。
 - [x] 實作 Dummy Model。
-- [ ] 實作 Evaluation Metrics。
+- [x] 實作 Evaluation Metrics。
 - [x] 建立 Dataset Adapter。
 - [ ] 實作 Evaluation Engine。
 - [ ] 支援 CSV / JSON 結果輸出。
@@ -215,8 +215,9 @@ PatchCore 優先於 PaDiM。
 - [x] 確立 PatchCore 與 PaDiM 的後續整合方向。
 - [x] 完成第一階段：Model Interface (`BaseModel`) 與 `DummyModel` 實作及對應 Unit Tests (`pytest` 測試全數通過)。
 - [x] 完成第二階段：Dataset Interface (`BaseDatasetAdapter`) 與 `DummyDatasetAdapter` 實作及對應 Unit Tests。
+- [x] 完成第三階段：Evaluation Metrics (`Image AUROC`, `Image AP`, `Pixel AUROC`, `Pixel AP`) 實作與輸入驗證及對應 Unit Tests。
 
-**目前進度：** Model Interface、Dummy Model 與 Dataset Adapter 皆已完成並通過測試，準備進行下一階段（Evaluation Metrics）。
+**目前進度：** Model Interface、Dummy Model、Dataset Adapter 與 Evaluation Metrics 皆已完成並通過測試，準備進行下一階段（Evaluation Engine）。
 
 ---
 
