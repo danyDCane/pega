@@ -20,6 +20,15 @@ class DummyModel(BaseModel):
         """
         # For dummy model, training is a no-op
         pass
+    def fit_batches(self, train_batches: Any) -> None:
+        """
+        Train DummyModel iteratively batch by batch from an iterable or generator.
+        Consumes generator items lazily without loading the entire dataset into memory.
+        """
+        # Consume batches lazily to verify generator consumption without materializing full array
+        for batch in train_batches:
+            # For dummy model, fit is a no-op per batch, but we consume/iterate to test lazy evaluation
+            pass
 
     def predict(self, test_data: Any) -> Dict[str, np.ndarray]:
         """
@@ -65,11 +74,11 @@ class DummyModel(BaseModel):
                 n_samples = 4
             h, w = 32, 32
 
-        # Generate random image-level scores between 0.0 and 1.0
-        image_scores = self.rng.uniform(0.0, 1.0, size=(n_samples,))
+        # Generate random image-level scores between 0.0 and 1.0 as float32
+        image_scores = self.rng.uniform(0.0, 1.0, size=(n_samples,)).astype(np.float32)
 
-        # Generate random pixel-level anomaly maps of shape (N, H, W) between 0.0 and 1.0
-        anomaly_maps = self.rng.uniform(0.0, 1.0, size=(n_samples, h, w))
+        # Generate random pixel-level anomaly maps of shape (N, H, W) between 0.0 and 1.0 as float32
+        anomaly_maps = self.rng.uniform(0.0, 1.0, size=(n_samples, h, w)).astype(np.float32)
 
         return {
             "image_scores": image_scores,

@@ -1,4 +1,4 @@
-﻿# AI Usage Log & Project Documentation
+# AI Usage Log & Project Documentation
 
 ## 1. AI Usage Overview
 本專案整合了開發進度與 AI 工具使用狀態，致力於高自動化與透明化的作業流程。
@@ -33,16 +33,21 @@
 
 ---
 
-
-
-| 2026-12-23 | Cline + Gemini API | 第三階段 Evaluation Metrics 實作 | 實作 Image/Pixel AUROC 與 AP 指標，並加入完整的輸入驗證（維度、NaN/Inf、非二元標籤、單一類別 AUROC 傳回 NaN 等），同時撰寫對應 Unit Tests (`tests/test_metrics.py`) | 執行 pytest 15 項測試（含 models、datasets、metrics）全數順利通過 |
-| 2026-12-23 | Cline + Gemini API | 第四階段 Evaluation Engine 實作 | 實作 EvaluationEngine 類別，整合 Dataset Adapter、Model Interface 與 Evaluation Metrics，並獨立精準計量 training_time 與 inference_time，撰寫對應 Unit Tests (`tests/test_engine.py`) | 執行 pytest 17 項測試（含 models、datasets、metrics、engine）全數順利通過 |
-
-
 ## 2. Detailed AI Usage Log (History)
 
 | 日期 | 工具 | 階段／目的 | Prompt／AI 回答摘要 | 問題與驗證結果 |
 |---|---|---|---|---|
+| 2026-12-25 | Cline + Gemini API | Stage 5D-3 Review-driven Refinement 完整修正與驗證 | 修正 `src/benchmark/datasets/dummy.py` 與 `src/benchmark/models/dummy.py` 確保資料型態完全一致（Images/Scores/Maps 為 `float32`、GT Masks 為 `uint8`）；修正 `src/benchmark/engine.py` 確保空 Batch 不計入有效 Batch 數並在全空時拋出 `ValueError`；新增決定性 Multi-batch Global vs Batch-Averaged Metrics 測試與 dtype 對齊測試 | 執行 pytest 38 項單元測試 100% 全數通過 |
+| 2026-12-25 | Antigravity | Stage 5D Code Review 與 Stage 5D-3 唯讀驗證 | 彙整兩次唯讀檢查（Lazy Loading、Model/Engine 介面、Global Metrics 測試覆蓋、Dummy dtype 一致性與 16GB RAM 風險） | 報告已存 `docs/ai_reviews/2026-12-25_stage5d_code_review_and_verification.md`；核心架構與例外攔截已通過，待補 Dummy dtype 對齊（`float32`/`uint8`）與決定性 Global Metrics 測試；未改程式碼、未跑測試 |
+| 2026-12-24 | Cline + Gemini API | Stage 5D-2B 升級 EvaluationEngine 支援 Batch-aware 訓練與推論 | 修改 `src/benchmark/engine.py` 支援 `iter_train_batches` 與 `iter_test_batches`、全域指標計算與向後相容 Fallback，並新增對應單元測試 (`tests/test_engine.py`) | 執行 pytest 全數 30 項單元測試 100% 通過 |
+| 2026-12-24 | Cline + Gemini API | Stage 5D-2A 實作 BaseModel.fit_batches 與 DummyModel.fit_batches | 修改 `src/benchmark/models/base.py` 與 `src/benchmark/models/dummy.py` 支援選用之 `fit_batches()` 介面，並新增對應單元測試 (`tests/test_models.py`) | 執行 pytest 全數 28 項單元測試 100% 通過 |
+| 2026-12-24 | Cline + Gemini API | Stage 5D-1 Dataset Batch Iterator 實作 | 在 BaseDatasetAdapter、MVTecDatasetAdapter 與 DummyDatasetAdapter 中實作 iter_train_batches() 與 iter_test_batches()，支援 Python generator 逐批讀取與影像檔案安全關閉 (with Image.open)，並新增單元測試驗證批次形狀、型態、邊界與例外處理 | 執行 pytest 25 項測試全數順利通過 |
+| 2026-12-24 | Antigravity | 小範圍 Code Review（6GB VRAM 可行性） | 唯讀檢查 `mvtec.py` 與 `engine.py` 的回傳型態、載入時機、RAM/VRAM 峰值風險及 split 介面一致性 | 已存入 `docs/ai_reviews/2026-12-24_mvtec_engine_memory_review.md`；未修改程式碼、未跑測試 |
+| 2026-12-24 | Cline + Gemini API | Stage 5C MVTec Adapter 與 Evaluation Engine 整合修正 | 修改 MVTecDatasetAdapter 使單一實例同時維護 train 與 test 樣本並支援 get_train_data() / get_test_data()；將 ground-truth 遮罩型態改為 np.uint8；在 EvaluationEngine 中加入陣列參考釋放 (del) 以優化記憶體生命週期；並更新及新增對應單元測試 (`tests/test_mvtec_dataset.py`) | 執行 pytest 24 項測試全數順利通過 |
+| 2026-12-24 | Cline + Gemini API | Stage 5B MVTec Dataset Adapter Implementation | 實作 `MVTecDatasetAdapter`，解析 `samples.json`、支援 Category / Split Filtering、載入影像與 Ground-truth Masks，統一 Image Labels 與 Mask 格式，並撰寫對應單元測試 (`tests/test_mvtec_dataset.py`) | 6 項 MVTec Adapter 測試通過，完整 pytest 測試 23 項全數通過；後續 Code Review 發現原始實作仍會一次載入整個 Split，且單一 Adapter 的 Split 設計與 Engine 介面不相容，於 Stage 5C 修正
+| 2026-12-24 | ChatGPT + Cline / Gemini API | Stage 5A MVTec-AD Manifest 與資料完整性驗證 | 確認 Voxel51 MVTec-AD 資料集結構與 `samples.json` Manifest 格式，分析圖片路徑、類別、Train/Test Split、Defect Labels 及 Ground-truth Masks 的對應關係，建立資料完整性驗證流程 | 確認資料集包含 15 個類別、5354 張原圖及 1258 張異常遮罩；6612 張 PNG 全數通過 PIL 解碼，Manifest 圖片路徑缺失 0 筆，異常樣本缺少 Mask 0 筆，Good 樣本錯誤具有 Mask 0 筆 |
+| 2026-12-23 | Cline + Gemini API | 第四階段 Evaluation Engine 實作 | 實作 EvaluationEngine 類別，整合 Dataset Adapter、Model Interface 與 Evaluation Metrics，並獨立精準計量 training_time 與 inference_time，撰寫對應 Unit Tests (`tests/test_engine.py`) | 執行 pytest 17 項測試（含 models、datasets、metrics、engine）全數順利通過 |
+| 2026-12-23 | Cline + Gemini API | 第三階段 Evaluation Metrics 實作 | 實作 Image/Pixel AUROC 與 AP 指標，並加入完整的輸入驗證（維度、NaN/Inf、非二元標籤、單一類別 AUROC 傳回 NaN 等），同時撰寫對應 Unit Tests (`tests/test_metrics.py`) | 執行 pytest 15 項測試（含 models、datasets、metrics）全數順利通過 |
 | 2026-12-23 | Cline + Gemini API | 第二階段 Dataset Adapter + Dummy Dataset 實作 | 建立 BaseDatasetAdapter 與 DummyDatasetAdapter，並撰寫單元測試驗證資料維度、標籤與 Model Integration（無 Data Leakage） | 執行 pytest 7 項測試（含 models 與 datasets）全部順利通過 |
 | 2026-12-23 | Cline + Gemini API | 第一階段 Model Interface + Dummy Model 實作 | 建立 BaseModel 與 DummyModel，並撰寫單元測試驗證維度與輸出 | 執行 pytest 4 項測試全部順利通過 |
 | 2026-12-22 | Git / Cline | 開發環境設定 | 在家用電腦與實驗室電腦兩端設定 Git，實現專案儲存庫的協同開發 | 兩端環境皆已設定完畢並成功與同一 Repository 進行協同作業 |

@@ -3,7 +3,10 @@
 - **Testing**: Run relevant tests after every code modification.
 - **Integrity**: Do not fabricate test results or benchmark metrics.
 - **AI Usage Log**: Update `docs/AI_USAGE_LOG.md` whenever AI tools are used for development or modifications.
+- **AI Usage Log Format**: 新紀錄一律插在 `docs/AI_USAGE_LOG.md` 第 2 節表格的 `|---|---|---|---|---|` 正下方；前後不得留空行，不得修改其他紀錄。每完成一個 Stage 就要記錄，不需等使用者提醒。
 - **Reviews**: Place all review reports inside `docs/ai_reviews/`.
+- **Conda Environment**: `mvtec-benchmark` (必須使用 `conda activate mvtec-benchmark` 進行虛擬環境啟用與所有測試/操作)
+
 - **API Quota Management**: Avoid sending overly large contexts or batching too many heavy file reads/terminal outputs in a single turn to prevent exceeding Gemini free-tier TPM limits. Keep requests concise.
 
 

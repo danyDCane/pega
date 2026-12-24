@@ -20,16 +20,37 @@ class DummyDatasetAdapter(BaseDatasetAdapter):
         self.img_size = img_size
         self.rng = np.random.default_rng(seed)
 
+    def iter_train_batches(self, batch_size: int):
+        """
+        Iterate and yield training image batches.
+        """
+        if not isinstance(batch_size, int) or batch_size <= 0:
+            raise ValueError(f"batch_size must be a positive integer, got {batch_size}")
+        train_data = self.get_train_data()
+        for i in range(0, len(train_data), batch_size):
+            yield train_data[i : i + batch_size]
+
+    def iter_test_batches(self, batch_size: int):
+        """
+        Iterate and yield test image batches, labels, and masks.
+        """
+        if not isinstance(batch_size, int) or batch_size <= 0:
+            raise ValueError(f"batch_size must be a positive integer, got {batch_size}")
+        test_images, image_labels, gt_masks = self.get_test_data()
+        for i in range(0, len(test_images), batch_size):
+            yield (
+                test_images[i : i + batch_size],
+                image_labels[i : i + batch_size],
+                gt_masks[i : i + batch_size]
+            )
     def get_train_data(self) -> np.ndarray:
         """
         Generate 20 normal training images.
         Returns:
-            np.ndarray of shape (20, 64, 64, 3) with values in [0, 255] or [0, 1].
-            Here we use float values in [0.0, 1.0].
+            np.ndarray of shape (20, 64, 64, 3) with dtype float32.
         """
         n_train = 20
-        # Generate random smooth or uniform noise background
-        train_images = self.rng.uniform(0.1, 0.4, size=(n_train, self.img_size, self.img_size, 3))
+        train_images = self.rng.uniform(0.1, 0.4, size=(n_train, self.img_size, self.img_size, 3)).astype(np.float32)
         return train_images
 
     def get_test_data(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -52,19 +73,18 @@ class DummyDatasetAdapter(BaseDatasetAdapter):
 
         # 1. Generate normal test images (indices 0 to 4)
         for i in range(n_normal):
-            test_images[i] = self.rng.uniform(0.1, 0.4, size=(self.img_size, self.img_size, 3))
+            test_images[i] = self.rng.uniform(0.1, 0.4, size=(self.img_size, self.img_size, 3)).astype(np.float32)
             image_labels[i] = 0
-            gt_masks[i] = np.zeros((self.img_size, self.img_size), dtype=np.int64)
+            gt_masks[i] = np.zeros((self.img_size, self.img_size), dtype=np.uint8)
 
         # 2. Generate anomalous test images (indices 5 to 9)
         patch_size = 16
-        # Fix patch location for reproducibility or use rng
         start_y, start_x = 24, 24
 
         for i in range(n_normal, n_test):
             # Base background
-            img = self.rng.uniform(0.1, 0.4, size=(self.img_size, self.img_size, 3))
-            mask = np.zeros((self.img_size, self.img_size), dtype=np.int64)
+            img = self.rng.uniform(0.1, 0.4, size=(self.img_size, self.img_size, 3)).astype(np.float32)
+            mask = np.zeros((self.img_size, self.img_size), dtype=np.uint8)
 
             # Insert bright square patch as anomaly
             img[start_y:start_y+patch_size, start_x:start_x+patch_size, :] = 0.9
@@ -74,4 +94,4 @@ class DummyDatasetAdapter(BaseDatasetAdapter):
             image_labels[i] = 1
             gt_masks[i] = mask
 
-        return test_images, image_labels, gt_masks
+        return test_images.astype(np.float32), image_labels.astype(np.int64), gt_masks.astype(np.uint8)

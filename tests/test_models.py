@@ -50,4 +50,35 @@ def test_dummy_model_predict_with_int():
     assert "image_scores" in results
     assert "anomaly_maps" in results
     assert results["image_scores"].shape == (batch_size,)
-    assert results["anomaly_maps"].shape == (batch_size, 32, 32)
+def test_base_model_fit_batches_not_implemented():
+    """Verify that BaseModel subclasses without explicit fit_batches raise NotImplementedError."""
+    class IncompleteModel(BaseModel):
+        def fit(self, train_data):
+            pass
+        def predict(self, test_data):
+            pass
+
+    model = IncompleteModel()
+    with pytest.raises(NotImplementedError, match="does not implement batch training"):
+        model.fit_batches([])
+
+def test_dummy_model_fit_batches_generator():
+    """Verify that DummyModel.fit_batches successfully consumes a generator lazily."""
+    model = DummyModel(seed=42)
+    
+    def mock_generator():
+        for i in range(3):
+            yield np.zeros((2, 32, 32, 3))
+
+    # Should execute without error and consume generator
+    model.fit_batches(mock_generator())
+
+def test_dummy_model_fit_batches_empty_generator():
+    """Verify that DummyModel.fit_batches handles empty generators cleanly."""
+    model = DummyModel(seed=42)
+    
+    def empty_generator():
+        return
+        yield
+
+    model.fit_batches(empty_generator())

@@ -85,6 +85,8 @@ pega/
 
 | 項目 | 狀態 |
 |---|---|
+| Stage 5D-3 — Review-driven Refinement | 已完成 (`src/benchmark/engine.py`, `src/benchmark/datasets/base.py`, `tests/test_engine.py`)，修正 EvaluationEngine Fallback 例外攔截、將 Dataset Batch Iterator 改為選用介面、處理 Empty Test Generator、統一 Dummy/MVTec 浮點數與整數型態、明確標註 End-to-End Time 語意、加入 Batch Output 驗證，並新增 4 項單元測試，總計 35 項單元測試 100% 全數透過 |
+
 | Repository 初始架構 | 已完成 |
 | Dataset Adapter | 已完成（Dummy Dataset Adapter） |
 | Model Interface | 已完成 |
