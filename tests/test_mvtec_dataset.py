@@ -89,6 +89,14 @@ def test_mvtec_manifest_parsing_and_filtering(mock_mvtec_dataset):
     assert isinstance(gt_masks, np.ndarray)
     assert gt_masks.dtype == np.uint8
 
+    summary = adapter.get_summary()
+    assert summary == {
+        "train_samples": 1,
+        "test_samples": 2,
+        "test_normal": 1,
+        "test_anomaly": 1,
+    }
+
 
 def test_evaluation_engine_with_mvtec_adapter(mock_mvtec_dataset):
     """Verify that EvaluationEngine can successfully run with MVTecDatasetAdapter."""

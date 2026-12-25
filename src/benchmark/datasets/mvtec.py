@@ -1,6 +1,6 @@
 import json
 import os
-from typing import Tuple, List, Optional
+from typing import Dict, Tuple, List, Optional
 import numpy as np
 from PIL import Image
 from .base import BaseDatasetAdapter
@@ -90,6 +90,20 @@ class MVTecDatasetAdapter(BaseDatasetAdapter):
             raise ValueError(f"No test samples found for category '{self.category}'.")
 
         return train_filtered, test_filtered
+
+    def get_summary(self) -> Dict[str, int]:
+        """
+        Return public sample count statistics for loaded train and test splits.
+        """
+        n_train = len(self._train_samples)
+        n_test = len(self._test_samples)
+        n_test_normal = sum(1 for s in self._test_samples if s["defect_label"] == "good")
+        return {
+            "train_samples": n_train,
+            "test_samples": n_test,
+            "test_normal": n_test_normal,
+            "test_anomaly": n_test - n_test_normal,
+        }
 
     def get_train_data(self) -> np.ndarray:
         """

@@ -4,6 +4,7 @@ import numpy as np
 from benchmark.datasets.mvtec import MVTecDatasetAdapter
 from benchmark.models.patchcore import PatchCoreAdapter
 from benchmark.engine import EvaluationEngine
+from benchmark.utils.exporter import save_experiment_results
 
 def run_transistor_smoke_test():
     dataset_root = r"D:\datasets\mvtec-ad"
@@ -11,13 +12,14 @@ def run_transistor_smoke_test():
     img_size = (224, 224)
     batch_size = 32
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    gpu_name = torch.cuda.get_device_name(0) if device == "cuda" else None
 
     print("==================================================")
     print("Stage 6A-3: PatchCore Transistor Smoke Test")
     print("==================================================")
     print(f"Device: {device}")
     if device == "cuda":
-        print(f"GPU Name: {torch.cuda.get_device_name(0)}")
+        print(f"GPU Name: {gpu_name}")
 
     # 1. Initialize dataset adapter
     print(f"Initializing MVTecDatasetAdapter for category '{category}'...")
@@ -51,7 +53,30 @@ def run_transistor_smoke_test():
     print("Running EvaluationEngine workflow...")
     results = engine.run()
 
-    # 5. Report results
+    # 5. Save and export experiment results
+    print("Exporting experiment results to JSON and CSV...")
+    config = {
+        "backbone": model.backbone,
+        "layers": list(model.layers) if model.layers is not None else [],
+        "image_size": img_size,
+        "batch_size": batch_size,
+        "sampling_ratio": model.sampling_ratio,
+        "num_neighbors": model.num_neighbors,
+    }
+    saved_paths = save_experiment_results(
+        results=results,
+        model_name="PatchCore",
+        dataset_name="MVTec-AD",
+        category=category,
+        device=device,
+        gpu_name=gpu_name,
+        config=config,
+        output_dir="outputs/results",
+    )
+    print(f"Saved JSON result to: {saved_paths['json_path']}")
+    print(f"Saved CSV summary to: {saved_paths['csv_path']}")
+
+    # 6. Report results
     print("\n--------------------------------------------------")
     print("Transistor Smoke Test Results:")
     print(f"Image AUROC : {results['image_auroc']:.4f}")
@@ -70,3 +95,4 @@ def run_transistor_smoke_test():
 
 if __name__ == "__main__":
     run_transistor_smoke_test()
+

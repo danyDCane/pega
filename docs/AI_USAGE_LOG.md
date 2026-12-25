@@ -35,8 +35,16 @@
 
 ## 2. Detailed AI Usage Log (History)
 
+
 | 日期 | 工具 | 階段／目的 | Prompt／AI 回答摘要 | 問題與驗證結果 |
 |---|---|---|---|---|
+| 2026-12-26 | Antigravity | Stage 8B-1 唯讀 Code Review & Stage 8B-1R CLI Review-driven Refinement | 完成 `scripts/run_benchmark.py` 與 `tests/test_cli.py` 唯讀審查並依結果執行修正：新增 `resolve_device()` 確保 Dummy 紀錄為 CPU 與支援 `cuda:N` GPU 名稱解析；補上 `batch-size`/`image-size`/`num-neighbors`/`sampling-ratio`/`device` 驗證；新增 `BaseDatasetAdapter.get_summary()` 並於 `MVTecDatasetAdapter` 實作以避免 CLI 存取私有屬性；清理未使用 import/死碼/docstring warning；補強 `MockMVTecDataset`（`filepath` schema、非全零 GT mask）與 PatchCore (Mock)、參數傳遞、JSON/CSV 內容及錯誤處理測試 | Conda `mvtec-benchmark`（`PYTHONPATH=.;src`）執行 `python -m pytest tests/test_cli.py tests/test_mvtec_dataset.py -v`（32 passed）與完整 `python -m pytest -v`（75 passed, 2 warnings 皆為第三方 `timm`/`anomalib` FutureWarning）；報告存於 `docs/ai_reviews/2026-12-26_stage8b1_cli_review_and_refinement.md`；尚未執行真實 GPU 之 PatchCore CLI 端對端驗證 |
+| 2026-12-26 | Cline + Gemini API | Stage 8B-1 CLI Benchmark Runner | 實作 `scripts/run_benchmark.py` 提供統一命令列介面，支援 `--model`、`--category`、`--dataset-root`、`--device` 及 PatchCore 超參數設定，並撰寫 `tests/test_cli.py` 驗證參數解析與 Dummy 執行流程 | 執行 pytest 共 56 項單元測試 100% 全數透過 |
+| 2026-12-25 | Cline + Gemini API | Stage 7B-2 Benchmark Result Summary Script | 實作 `scripts/summarize_results.py` 讀取並摘要 `benchmark_summary.csv`，支援 Model/Category 篩選與 Console Table 顯示，並撰寫 `tests/test_summarizer.py` | 執行 pytest 52 項單元測試 100% 全數透過 |
+| 2026-12-25 | Cline + Gemini API | Stage 7A-5 Exporter Integration Audit & Execution Correction | 發現程式碼雖已整合 Exporter 但未實際執行腳本導致 results 目錄為空；立即執行指令驗證並檢討記錄 | 已成功產出真實 JSON 與 CSV 紀錄；記錄教訓至 AI_USAGE_LOG.md 避免未實際執行就宣稱產出的盲點 |
+| 2026-12-25 | Cline + Gemini API | Stage 7A-4 Smoke Test Exporter Integration | 修改 `scripts/run_transistor_smoke_test.py` 整合 `save_experiment_results()`，自動收集真實裝置與 PatchCore 模型設定並匯出 JSON 與 CSV 紀錄 | 執行 pytest 46 項單元測試 100% 全數透過 |
+| 2026-12-25 | Cline + Gemini API | Stage 7A-2 Unified Experiment Results & Exporter | 實作 `src/benchmark/utils/exporter.py` 提供統一的實驗記錄格式與 JSON/CSV 匯出機制，並撰寫 `tests/test_exporter.py` 進行完整驗證 | 執行 pytest 46 項單元測試 100% 全數透過，成功產出結構化 JSON 與 CSV 紀錄 |
+| 2026-12-25 | Cline + Gemini API | Stage 6A-3 & 6A-4 PatchCore Environment Setup, Adapter Implementation & Smoke Test | 使用 Anomalib 2.9.1 純 PyTorch `PatchcoreModel` 與 `KCenterGreedy` 建立 `PatchCoreAdapter`，整合現有 `BaseModel` 與 `EvaluationEngine`，完成 MVTec-AD transistor 類別真實資料測試與單元測試擴充 | 40 項單元測試 100% 全數透過，成功產出 transistor 類別之 Image AUROC、Image AP、Pixel AUROC、Pixel AP 指標 |
 | 2026-12-25 | Cline + Gemini API | Stage 5D-3 Review-driven Refinement 完整修正與驗證 | 修正 `src/benchmark/datasets/dummy.py` 與 `src/benchmark/models/dummy.py` 確保資料型態完全一致（Images/Scores/Maps 為 `float32`、GT Masks 為 `uint8`）；修正 `src/benchmark/engine.py` 確保空 Batch 不計入有效 Batch 數並在全空時拋出 `ValueError`；新增決定性 Multi-batch Global vs Batch-Averaged Metrics 測試與 dtype 對齊測試 | 執行 pytest 38 項單元測試 100% 全數通過 |
 | 2026-12-25 | Antigravity | Stage 5D Code Review 與 Stage 5D-3 唯讀驗證 | 彙整兩次唯讀檢查（Lazy Loading、Model/Engine 介面、Global Metrics 測試覆蓋、Dummy dtype 一致性與 16GB RAM 風險） | 報告已存 `docs/ai_reviews/2026-12-25_stage5d_code_review_and_verification.md`；核心架構與例外攔截已通過，待補 Dummy dtype 對齊（`float32`/`uint8`）與決定性 Global Metrics 測試；未改程式碼、未跑測試 |
 | 2026-12-24 | Cline + Gemini API | Stage 5D-2B 升級 EvaluationEngine 支援 Batch-aware 訓練與推論 | 修改 `src/benchmark/engine.py` 支援 `iter_train_batches` 與 `iter_test_batches`、全域指標計算與向後相容 Fallback，並新增對應單元測試 (`tests/test_engine.py`) | 執行 pytest 全數 30 項單元測試 100% 通過 |
@@ -77,6 +85,15 @@
 ### Event 5：Gemini API 免費額度超限 (Rate Limit Exceeded) (2026-12-23)
 - **事件：** 在短時間內進行多次連續的 tool call 與程式碼編寫互動，觸發了 Google AI Studio 免費版 (Free Tier) 的每分鐘輸入 Token 上限 (`generativelanguage.googleapis.com/generate_content_free_tier_input_token_count`, limit: 250,000 tokens/min)。
 - **問題：** 導致 API 暫時回傳 Quota exceeded 錯誤，中斷操作。
+### Event 6：程式碼整合完畢但未實際執行產出檔案 (2026-12-25)
+- **事件：** 在 Stage 7A-4 完成 `scripts/run_transistor_smoke_test.py` 串接後，僅通過了單元測試，未實際在終端機執行該 smoke test 腳本，導致 `outputs/results/` 目錄下尚未真正產生 JSON 與 CSV 檔案，遭使用者質疑。
+- **問題：** 容易因「完成程式碼編寫與單元測試」而誤判「整個輸出流程已經在實際環境中落地驗證」。
+- **改進措施：**
+  1. 往後進行整合性任務（如 Exporter 串接、CLI 指令），除了撰寫單元測試外，必須親自實際執行對應的 script（如 `python scripts/run_transistor_smoke_test.py`），並透過檔案系統檢查確認目標檔案確實存在且內容正確。
+  2. 嚴格遵守「見檔說檔、用事實驗證」的原則，不得僅憑程式邏輯推論已產出實體檔案。
+- **後續驗證方式：** 每次執行實驗腳本後，立即使用檔案檢視工具或指令確認 `outputs/results/` 確實有新增對應的 `.json` 與更新的 `.csv`。
+
+---
 - **改善措施：**
   1. 每次回覆與工具呼叫時，盡量精簡不必要的冗長上下文輸出，減少每次請求的 Token 消耗量。
   2. 規劃任務時採取「一次一個完整階段」的策略，避免在單一回合中塞入過多查詢與修改。

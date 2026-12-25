@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 import numpy as np
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Optional, Tuple
 
 class BaseDatasetAdapter(ABC):
     """
@@ -43,6 +43,16 @@ class BaseDatasetAdapter(ABC):
         raise NotImplementedError(
             f"{self.__class__.__name__} does not implement training batch iteration (iter_train_batches)."
         )
+
+    def get_summary(self) -> Optional[Dict[str, Any]]:
+        """
+        Optional method returning public dataset sample count statistics.
+
+        Returns:
+            Optional dict with keys such as 'train_samples', 'test_samples',
+            'test_normal', and 'test_anomaly', or None if unsupported.
+        """
+        return None
 
     def iter_test_batches(self, batch_size: int) -> Any:
         """
