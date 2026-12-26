@@ -12,6 +12,7 @@ from typing import Dict, Any, Optional, Sequence, Tuple
 
 from benchmark.datasets.mvtec import MVTecDatasetAdapter
 from benchmark.models.patchcore import PatchCoreAdapter
+from benchmark.models.padim import PaDiMAdapter
 from benchmark.models.dummy import DummyModel
 from benchmark.engine import EvaluationEngine
 from benchmark.utils.exporter import save_experiment_results
@@ -24,10 +25,12 @@ def _validate_args(parsed_args: argparse.Namespace, parser: argparse.ArgumentPar
         parser.error("--batch-size must be greater than 0.")
     if parsed_args.image_size[0] <= 0 or parsed_args.image_size[1] <= 0:
         parser.error("--image-size height and width must be greater than 0.")
-    if parsed_args.num_neighbors <= 0:
+    if getattr(parsed_args, "num_neighbors", None) is not None and parsed_args.num_neighbors <= 0:
         parser.error("--num-neighbors must be greater than 0.")
-    if not (0.0 < parsed_args.sampling_ratio <= 1.0):
+    if getattr(parsed_args, "sampling_ratio", None) is not None and not (0.0 < parsed_args.sampling_ratio <= 1.0):
         parser.error("--sampling-ratio must satisfy 0.0 < ratio <= 1.0.")
+    if getattr(parsed_args, "seed", None) is not None and parsed_args.seed < 0:
+        parser.error("--seed must be a non-negative integer.")
     if parsed_args.num_samples <= 0:
         parser.error("--num-samples must be greater than 0.")
 
@@ -83,8 +86,8 @@ def parse_args(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "--model",
         type=str,
         default="patchcore",
-        choices=["patchcore", "dummy"],
-        help="Anomaly detection model to evaluate ('patchcore' or 'dummy')."
+        choices=["patchcore", "padim", "dummy"],
+        help="Anomaly detection model to evaluate ('patchcore', 'padim', or 'dummy')."
     )
     parser.add_argument(
         "--category",
@@ -134,6 +137,12 @@ def parse_args(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
         type=int,
         default=9,
         help="Number of nearest neighbors for PatchCore scoring (must be > 0)."
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Random seed for PaDiM feature selection (must be integer)."
     )
     parser.add_argument(
         "--output-dir",
@@ -222,7 +231,27 @@ def main(args: Optional[Sequence[str]] = None) -> Dict[str, Any]:
             "sampling_ratio": model.sampling_ratio,
             "num_neighbors": model.num_neighbors,
         }
-    else:
+    elif parsed_args.model == "padim":
+        print(
+            f"Initializing PaDiMAdapter (backbone={parsed_args.backbone}, "
+            f"seed={parsed_args.seed})..."
+        )
+        model = PaDiMAdapter(
+            device=device,
+            backbone=parsed_args.backbone,
+            layers=["layer1", "layer2", "layer3"],
+            pre_trained=True,
+            seed=parsed_args.seed
+        )
+        model_display_name = "PaDiM"
+        config = {
+            "backbone": model.backbone,
+            "layers": list(model.layers) if model.layers is not None else [],
+            "image_size": img_size,
+            "batch_size": parsed_args.batch_size,
+            "seed": model.seed,
+        }
+    elif parsed_args.model == "dummy":
         print("Initializing DummyModel...")
         model = DummyModel(device=device)
         model_display_name = "DummyModel"
@@ -230,6 +259,8 @@ def main(args: Optional[Sequence[str]] = None) -> Dict[str, Any]:
             "image_size": img_size,
             "batch_size": parsed_args.batch_size,
         }
+    else:
+        raise ValueError(f"Unknown model type '{parsed_args.model}'. Expected 'patchcore', 'padim', or 'dummy'.")
 
     import uuid
     run_id = str(uuid.uuid4())

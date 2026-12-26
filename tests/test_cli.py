@@ -3,7 +3,7 @@ import json
 import math
 import tempfile
 from pathlib import Path
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Tuple, Optional
 
 import numpy as np
 import pytest
@@ -123,6 +123,45 @@ class MockPatchCoreAdapter(BaseModel):
             w_start, w_end = w // 4, max(w // 4 + 1, w // 2)
             maps[1, h_start:h_end, w_start:w_end] = 1.0
         return {"image_scores": scores, "anomaly_maps": maps}
+
+class MockPaDiMAdapter(BaseModel):
+    """Lightweight mock replacing PaDiMAdapter without loading pretrained weights."""
+
+    def __init__(
+        self,
+        device: str = "cpu",
+        backbone: str = "resnet18",
+        layers=None,
+        pre_trained: bool = True,
+        n_features: Optional[int] = None,
+        seed: int = 42,
+    ) -> None:
+        super().__init__(device=device)
+        self.backbone = backbone
+        self.layers = layers if layers is not None else ["layer1", "layer2", "layer3"]
+        self.pre_trained = pre_trained
+        self.n_features = n_features
+        self.seed = seed
+        self.fit_batches_called = False
+
+    def fit(self, train_data: Any) -> None:
+        pass
+
+    def fit_batches(self, train_batches: Any) -> None:
+        self.fit_batches_called = True
+        for _ in train_batches:
+            pass
+
+    def predict(self, test_data: Any) -> Dict[str, np.ndarray]:
+        n, h, w, _ = test_data.shape
+        scores = np.array([0.1, 0.9], dtype=np.float32)[:n]
+        maps = np.zeros((n, h, w), dtype=np.float32)
+        if n > 1:
+            h_start, h_end = h // 4, max(h // 4 + 1, h // 2)
+            w_start, w_end = w // 4, max(w // 4 + 1, w // 2)
+            maps[1, h_start:h_end, w_start:w_end] = 1.0
+        return {"image_scores": scores, "anomaly_maps": maps}
+
 
 
 def _read_single_json_and_csv(output_dir: str) -> Tuple[Dict[str, Any], Dict[str, str]]:
@@ -317,6 +356,42 @@ def test_main_patchcore_branch_forwarding_mocked(monkeypatch):
 
         results = rb.main(args)
         assert results is not None
+def test_main_padim_branch_forwarding_mocked(monkeypatch):
+    """
+    Verify PaDiM CLI parameter forwarding using a mocked PaDiMAdapter.
+    """
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        monkeypatch.setattr(rb, "MVTecDatasetAdapter", MockMVTecDataset)
+        monkeypatch.setattr(rb, "PaDiMAdapter", MockPaDiMAdapter)
+
+        args = [
+            "--model", "padim",
+            "--category", "padim_cat",
+            "--dataset-root", tmp_dir,
+            "--device", "cpu",
+            "--backbone", "resnet18",
+            "--seed", "123",
+            "--batch-size", "4",
+            "--image-size", "64", "64",
+            "--output-dir", tmp_dir,
+        ]
+
+        results = rb.main(args)
+        assert results is not None
+        assert "image_auroc" in results
+
+        json_data, csv_row = _read_single_json_and_csv(tmp_dir)
+        assert json_data["model"] == "PaDiM"
+        assert json_data["category"] == "padim_cat"
+        assert json_data["device"] == "cpu"
+        assert json_data["config"]["seed"] == 123
+        assert json_data["config"]["backbone"] == "resnet18"
+
+        assert csv_row["model"] == "PaDiM"
+        assert csv_row["category"] == "padim_cat"
+        assert csv_row["device"] == "cpu"
+        assert csv_row["batch_size"] == "4"
+
         assert "image_auroc" in results
 
 
