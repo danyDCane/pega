@@ -38,6 +38,10 @@
 
 | 日期 | 工具 | 階段／目的 | Prompt／AI 回答摘要 | 問題與驗證結果 |
 |---|---|---|---|---|
+| 2026-12-27 | Cline + Gemini API | Stage 10 Benchmark Pipeline 整合 | `run_benchmark.py` 新增 `--visualize`，單次推論同時產生成績、圖表與熱圖；結果加入 `run_id`，並支援舊版 CSV 轉換 | 修正重複推論、CSV 欄位錯位與圖表未產生等問題；90 項測試通過，並以 PatchCore / transistor 真實資料執行成功 |
+| 2026-12-26 | Cline + Gemini API、Antigravity | Stage 8B-3 異常熱圖視覺化 | 實作四宮格熱圖（原圖、GT Mask、Heatmap、Overlay） | Review 後改為分批推論、224×224 與全域共用色階 |
+| 2026-12-26 | Antigravity | PatchCore AUROC=1.0 Sanity Check | 排查資料洩漏與指標計算 | 未發現洩漏；分數受 coreset 隨機性影響，報告存於 `docs/ai_reviews/` |
+| 2026-12-26 | Antigravity | Stage 8B-2 成績圖表 | 實作 `scripts/visualize_results.py`，由 CSV 產生 Metrics 與 Runtime 圖表 | 86 項測試通過 |
 | 2026-12-26 | Antigravity | Stage 8B-1 唯讀 Code Review & Stage 8B-1R CLI Review-driven Refinement | 完成 `scripts/run_benchmark.py` 與 `tests/test_cli.py` 唯讀審查並依結果執行修正：新增 `resolve_device()` 確保 Dummy 紀錄為 CPU 與支援 `cuda:N` GPU 名稱解析；補上 `batch-size`/`image-size`/`num-neighbors`/`sampling-ratio`/`device` 驗證；新增 `BaseDatasetAdapter.get_summary()` 並於 `MVTecDatasetAdapter` 實作以避免 CLI 存取私有屬性；清理未使用 import/死碼/docstring warning；補強 `MockMVTecDataset`（`filepath` schema、非全零 GT mask）與 PatchCore (Mock)、參數傳遞、JSON/CSV 內容及錯誤處理測試 | Conda `mvtec-benchmark`（`PYTHONPATH=.;src`）執行 `python -m pytest tests/test_cli.py tests/test_mvtec_dataset.py -v`（32 passed）與完整 `python -m pytest -v`（75 passed, 2 warnings 皆為第三方 `timm`/`anomalib` FutureWarning）；報告存於 `docs/ai_reviews/2026-12-26_stage8b1_cli_review_and_refinement.md`；尚未執行真實 GPU 之 PatchCore CLI 端對端驗證 |
 | 2026-12-26 | Cline + Gemini API | Stage 8B-1 CLI Benchmark Runner | 實作 `scripts/run_benchmark.py` 提供統一命令列介面，支援 `--model`、`--category`、`--dataset-root`、`--device` 及 PatchCore 超參數設定，並撰寫 `tests/test_cli.py` 驗證參數解析與 Dummy 執行流程 | 執行 pytest 共 56 項單元測試 100% 全數透過 |
 | 2026-12-25 | Cline + Gemini API | Stage 7B-2 Benchmark Result Summary Script | 實作 `scripts/summarize_results.py` 讀取並摘要 `benchmark_summary.csv`，支援 Model/Category 篩選與 Console Table 顯示，並撰寫 `tests/test_summarizer.py` | 執行 pytest 52 項單元測試 100% 全數透過 |

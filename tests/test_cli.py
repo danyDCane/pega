@@ -296,9 +296,148 @@ def test_main_dummy_pipeline_and_device_metadata(monkeypatch):
 
 def test_main_patchcore_branch_forwarding_mocked(monkeypatch):
     """
-    Verify PatchCore CLI parameter forwarding using a mocked PatchCoreAdapter
-    (does not load pretrained weights or validate real GPU execution).
+    Verify PatchCore CLI parameter forwarding using a mocked PatchCoreAdapter.
     """
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        monkeypatch.setattr(rb, "MVTecDatasetAdapter", MockMVTecDataset)
+        monkeypatch.setattr(rb, "PatchCoreAdapter", MockPatchCoreAdapter)
+
+        args = [
+            "--model", "patchcore",
+            "--category", "pc_cat",
+            "--dataset-root", tmp_dir,
+            "--device", "cpu",
+            "--backbone", "wide_resnet50_2",
+            "--sampling-ratio", "0.2",
+            "--num-neighbors", "5",
+            "--batch-size", "4",
+            "--image-size", "64", "64",
+            "--output-dir", tmp_dir,
+        ]
+
+        results = rb.main(args)
+        assert results is not None
+        assert "image_auroc" in results
+
+
+def test_stage10_unified_pipeline_integration(monkeypatch, tmp_path):
+    """
+    Verify Stage 10 Unified Benchmark Pipeline Integration:
+    1. Single run of scripts/run_benchmark.py produces CSV, JSON, and (when --visualize) heatmaps & summary charts.
+    2. Model is not re-fitted or re-predicted redundantly (single inference pass).
+    3. run_id is consistent across JSON, CSV, and outputs.
+    4. Visualization disabled doesn't break benchmark execution.
+    5. Global Image / Pixel metrics and summary output are correct.
+    """
+    output_dir = tmp_path / "results"
+    viz_dir = tmp_path / "visualizations"
+
+    monkeypatch.setattr(rb, "MVTecDatasetAdapter", MockMVTecDataset)
+    monkeypatch.setattr(rb, "PatchCoreAdapter", MockPatchCoreAdapter)
+
+    args = [
+        "--model", "patchcore",
+        "--category", "transistor",
+        "--dataset-root", str(tmp_path),
+        "--device", "cpu",
+        "--output-dir", str(output_dir),
+        "--visualize",
+        "--num-samples", "2",
+        "--viz-output-dir", str(viz_dir),
+    ]
+
+    results = rb.main(args)
+
+    assert results is not None
+    assert "image_auroc" in results
+    assert "pixel_auroc" in results
+
+    # Verify JSON and CSV outputs contain run_id
+    json_files = list(output_dir.glob("*.json"))
+    assert len(json_files) == 1
+    with open(json_files[0], "r", encoding="utf-8") as f:
+        json_data = json.load(f)
+
+    assert "run_id" in json_data
+    run_id = json_data["run_id"]
+    assert len(run_id) == 36  # UUID length
+
+    csv_file = output_dir / "benchmark_summary.csv"
+    assert csv_file.exists()
+    with open(csv_file, "r", encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 1
+    assert rows[0]["run_id"] == run_id
+
+    # Verify heatmap visualization outputs
+    expected_viz_sub = viz_dir / "transistor" / run_id[:8]
+    assert expected_viz_sub.exists()
+    png_files = list(expected_viz_sub.glob("*.png"))
+    assert len(png_files) > 0
+
+    # Verify metrics and runtime charts are generated in viz_dir
+    metrics_chart = viz_dir / "patchcore_transistor_metrics.png"
+    runtime_chart = viz_dir / "patchcore_transistor_runtime.png"
+    assert metrics_chart.exists(), f"Expected metrics chart at {metrics_chart}"
+    assert runtime_chart.exists(), f"Expected runtime chart at {runtime_chart}"
+
+
+def test_stage10_visualization_disabled(monkeypatch, tmp_path):
+    """
+    Verify that when --visualize is NOT passed, no heatmaps are generated
+    and benchmark runs successfully without errors.
+    """
+    output_dir = tmp_path / "results_noviz"
+    viz_dir = tmp_path / "visualizations_noviz"
+
+    monkeypatch.setattr(rb, "MVTecDatasetAdapter", MockMVTecDataset)
+    monkeypatch.setattr(rb, "PatchCoreAdapter", MockPatchCoreAdapter)
+
+    args = [
+        "--model", "dummy",
+        "--category", "transistor",
+        "--dataset-root", str(tmp_path),
+        "--device", "cpu",
+        "--output-dir", str(output_dir),
+        "--viz-output-dir", str(viz_dir),
+    ]
+
+    results = rb.main(args)
+    assert results is not None
+def test_visualize_predicts_test_images_exactly_once(monkeypatch, tmp_path):
+    """
+    4. 新增測試：使用 --visualize 時，每張測試圖只被 predict 一次。
+    """
+    predict_calls = 0
+
+    class TrackingPatchCoreAdapter(MockPatchCoreAdapter):
+        def predict(self, test_data: Any) -> Dict[str, np.ndarray]:
+            nonlocal predict_calls
+            predict_calls += len(test_data)
+            return super().predict(test_data)
+
+    output_dir = tmp_path / "results_once"
+    viz_dir = tmp_path / "viz_once"
+
+    monkeypatch.setattr(rb, "MVTecDatasetAdapter", MockMVTecDataset)
+    monkeypatch.setattr(rb, "PatchCoreAdapter", TrackingPatchCoreAdapter)
+
+    args = [
+        "--model", "patchcore",
+        "--category", "transistor",
+        "--dataset-root", str(tmp_path),
+        "--device", "cpu",
+        "--output-dir", str(output_dir),
+        "--visualize",
+        "--num-samples", "2",
+        "--viz-output-dir", str(viz_dir),
+    ]
+
+    rb.main(args)
+
+    # MockMVTecDataset has 2 test samples. With single inference pass, predict() should be called for exactly 2 samples total.
+    assert predict_calls == 2
+
     created_datasets = []
     created_models = []
 

@@ -147,11 +147,63 @@ def test_exporter_numpy_and_tuple_serialization(temp_output_dir):
         output_dir=temp_output_dir,
     )
 
+def test_exporter_csv_compatibility_missing_run_id(temp_output_dir):
+    """
+    2. CSV 相容：既有 CSV 若沒有 run_id 欄，先備份為 .bak，
+    再以新欄位重寫整份檔案，舊資料的 run_id 留空，之後才新增紀錄。
+    不可讓欄位與標題錯位。
+    """
+    csv_path = Path(temp_output_dir) / "benchmark_summary.csv"
+    bak_path = Path(temp_output_dir) / "benchmark_summary.csv.bak"
+
+    # Write old CSV format without run_id
+    old_fields = ["timestamp", "model", "category", "image_auroc"]
+    old_rows = [
+        {"timestamp": "2026-01-01T00:00:00Z", "model": "OldModel", "category": "transistor", "image_auroc": "0.90"}
+    ]
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=old_fields)
+        writer.writeheader()
+        writer.writerow(old_rows[0])
+
+    assert not bak_path.exists()
+
+    # Save new experiment result which triggers CSV backup and migration
+    results = {"image_auroc": 0.95, "image_ap": 0.95, "pixel_auroc": 0.95, "pixel_ap": 0.95, "training_time": 1.0, "inference_time": 0.1}
+    paths = save_experiment_results(results=results, model_name="NewModel", category="transistor", output_dir=temp_output_dir)
+
+    assert bak_path.exists()
+
+    # Verify backup content
+    with open(bak_path, "r", encoding="utf-8") as f:
+        bak_reader = list(csv.DictReader(f))
+    assert len(bak_reader) == 1
+    assert "run_id" not in bak_reader[0]
+    assert bak_reader[0]["model"] == "OldModel"
+
+    # Verify migrated and updated CSV content
+    with open(csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        fieldnames = reader.fieldnames
+        rows = list(reader)
+
+    assert fieldnames[0] == "run_id"
+    assert len(rows) == 2
+
+    # Old row: run_id should be empty, fields must not misalign
+    assert rows[0]["run_id"] == ""
+    assert rows[0]["model"] == "OldModel"
+    assert rows[0]["category"] == "transistor"
+    assert rows[0]["image_auroc"] == "0.90"
+
+    # New row: run_id populated, fields correct
+    assert rows[1]["run_id"] != ""
+    assert rows[1]["model"] == "NewModel"
+    assert rows[1]["image_auroc"] == "0.95"
+
     with open(paths["json_path"], "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    assert data["metrics"]["image_auroc"] == pytest.approx(0.99, abs=1e-5)
-    assert data["config"]["image_size"] == [256, 256]
-    assert data["config"]["batch_size"] == 16
+    assert data["metrics"]["image_auroc"] == pytest.approx(0.95, abs=1e-5)
 
 

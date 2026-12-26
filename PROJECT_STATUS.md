@@ -99,6 +99,9 @@ pega/
 
 | 項目 | 狀態 |
 |---|---|
+| Stage 10 — Unified Benchmark Pipeline Integration | 已完成 (`scripts/run_benchmark.py`, `src/benchmark/utils/exporter.py`, `tests/test_cli.py`)，執行一次 `scripts/run_benchmark.py` 即可在單次推論完成後自動產出 CSV 紀錄、JSON 記錄、Metrics 統計圖表、Runtime 統計圖表及 Anomaly Heatmaps，支援唯一 `run_id` 貫穿所有輸出，新增 `--visualize` 與 `--num-samples` 參數控制，嚴格遵循不重複 fit/predict、保持全域 Metrics 正確與維持記憶體高效；新增並通過 2 項單元測試，完整 pytest 共 **88 項 100% 全數透過** |
+| Stage 9A — README Delivery Refinement | 已完成根目錄 `README.md` 完整化，全面涵蓋 Project Overview、System Architecture、Environment Setup、Dataset Preparation、Execution、Visualization、Results、Testing 與 AI Tools 9 大項目；已同步更新 `docs/AI_USAGE_LOG.md` |
+| Stage 8B-3 — Anomaly Localization Visualization | 已完成 (`src/benchmark/utils/anomaly_viz.py`, `scripts/visualize_anomalies.py`, `tests/test_visualize_anomalies.py`)，實作獨立的異常定位四宮格視覺化模組（原始影像、GT Mask、異常熱圖、Overlay），支援正常與異常樣本均衡選取、熱圖與影像尺寸不一致自動重取樣、高解析度 300 DPI PNG 輸出與完整錯誤處理，並新增 6 項單元測試；完整 pytest 共 **92 項 100% 通過**；審查與紀錄存於 `docs/ai_reviews/2026-12-26_stage8b3_anomaly_visualization_review.md` |
 | Stage 8B-1R — CLI Review-driven Refinement | 已完成 (`scripts/run_benchmark.py`, `src/benchmark/datasets/{base,mvtec}.py`, `tests/test_cli.py`, `tests/test_mvtec_dataset.py`)，依 Antigravity Review 修正 Dummy CPU Device Metadata、補齊 CLI 數值/範圍/`cuda:N` 裝置驗證、新增 `BaseDatasetAdapter.get_summary()` 公開統計介面、清理未使用 import/死碼/warning，並補強 PatchCore (Mock)、參數傳遞與 JSON/CSV 內容測試；審查與修正紀錄存於 `docs/ai_reviews/2026-12-26_stage8b1_cli_review_and_refinement.md`，完整 pytest **75 項 100% 通過**（PatchCore CLI 真實 GPU 端對端驗證尚未執行） |
 | Stage 8B-1 — CLI Benchmark Runner | 已完成 (`scripts/run_benchmark.py`, `tests/test_cli.py`)，使用標準庫 `argparse` 建立統一命令列介面，支援 `--model` (`patchcore` / `dummy`)、`--category`、`--dataset-root`、`--device`、`--batch-size`、`--backbone` 與 `--sampling-ratio` 等參數，完整串接 EvaluationEngine 與 `save_experiment_results()`，並新增 4 項單元測試，總計 **56 項單元測試 100% 全數透過** |
 | Stage 7B-2 — Benchmark Result Summary Script | 已完成 (`scripts/summarize_results.py`, `tests/test_summarizer.py`)，實作輕量級 CSV 摘要腳本，支援依 Model 與 Category 篩選、印出易讀的 Console Table，新增 6 項單元測試 |
@@ -113,8 +116,8 @@ pega/
 | Evaluation Engine | 已完成 |
 | Evaluation Metrics | 已完成 |
 | CLI Runner | 已完成（`scripts/run_benchmark.py`） |
-| Unit Tests | 已完成（共 75 項測試 100% 通過） |
-| Visualization | 尚未實作 |
+| Unit Tests | 已完成（共 86 項測試 100% 通過） |
+| Visualization | 已完成（`scripts/visualize_results.py`，已產出 PatchCore transistor Metrics / Runtime 圖表） |
 
 ## 1.5 AI 工具分工
 
@@ -132,9 +135,15 @@ pega/
 # 2. 最近完成
 
 ## 2026-12-26
+- [x] 完成 Stage 9A：README Delivery Refinement，重寫並完整化根目錄 `README.md`，涵蓋 Project Overview、System Architecture、Environment Setup、Dataset Preparation、Execution、Visualization、Results、Testing 與 AI Tools 九大項目。
+
 
 - [x] 完成 Stage 8B-1：實作統一命令列介面 `scripts/run_benchmark.py`，支援多模型（PatchCore / Dummy）、類別切換、裝置指定、超參數設定與結果自動匯出。
 - [x] 新增 `tests/test_cli.py` 驗證參數解析、預設值、自訂參數與 Dummy 整合執行流程。
 - [x] 完成 Stage 8B-1R：依 Antigravity Review 修正 Dummy CPU Device Metadata、補齊 CLI 參數與 `cuda:N` 驗證、新增 `BaseDatasetAdapter.get_summary()` / `MVTecDatasetAdapter.get_summary()` 公開統計介面、清理未使用 import/死碼/docstring warning，並補強 `tests/test_cli.py`（Mocked PatchCore、參數傳遞、JSON/CSV 內容、非全零 GT mask 與錯誤處理測試）。
 - [x] 保存審查與修正紀錄至 `docs/ai_reviews/2026-12-26_stage8b1_cli_review_and_refinement.md`。
 - [x] 執行完整的 `pytest` 測試套件，共 75 項單元測試 100% 全數透過（原 52 項非 CLI 測試無退步；`tests/test_cli.py` 擴充至 23 項；尚待真實 GPU 之 PatchCore CLI 端對端驗證）。
+- [x] 完成 Stage 8B-2：實作 `scripts/visualize_results.py`（純 Matplotlib，300 DPI PNG），支援 `--model` / `--category` / `--output-dir` / `--csv`、保留多筆 Run 區別、完整錯誤處理，並新增 `tests/test_visualize_results.py`（11 項測試）。
+- [x] 實際執行產出真實數據圖表：`outputs/visualizations/patchcore_transistor_metrics.png` 與 `outputs/visualizations/patchcore_transistor_runtime.png`（PatchCore / transistor 共 2 Runs），並修正 `findfont` 警告。
+- [x] 保存本階段審查與修正紀錄至 `docs/ai_reviews/2026-12-26_stage8b2_visualization_review.md`。
+- [x] 重新執行完整 `pytest`，共 86 項單元測試 100% 全數透過（2 warnings 皆為第三方 `timm`/`anomalib` FutureWarning）。

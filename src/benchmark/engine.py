@@ -25,18 +25,17 @@ class EvaluationEngine:
         self.model = model
         self.batch_size = batch_size
 
-    def run(self) -> Dict[str, Any]:
+    def run(self, return_predictions: bool = False) -> Dict[str, Any]:
         """
         Execute the full benchmark workflow.
 
+        Args:
+            return_predictions: If True, include predictions (images, labels, masks,
+                                image_scores, anomaly_maps) taken from the same
+                                inference pass used for metric computation.
+
         Returns:
-            Dict containing:
-                - image_auroc: float
-                - image_ap: float
-                - pixel_auroc: float
-                - pixel_ap: float
-                - training_time: float (seconds)
-                - inference_time: float (seconds)
+            Dict containing metrics, timing, and optionally predictions.
         """
         # 1. Fit model and measure training time
         start_train = time.perf_counter()
@@ -70,6 +69,7 @@ class EvaluationEngine:
         all_anomaly_maps = []
         all_image_labels = []
         all_gt_masks = []
+        all_images = [] if return_predictions else None
 
         has_iter_test = True
         try:
@@ -127,6 +127,8 @@ class EvaluationEngine:
                 all_anomaly_maps.append(anom_maps)
                 all_image_labels.append(np.asarray(batch_labels, dtype=np.int64))
                 all_gt_masks.append(np.asarray(batch_masks, dtype=np.uint8))
+                if return_predictions:
+                    all_images.append(np.asarray(batch_images))
 
             if batch_count == 0:
                 raise ValueError("Test Generator yielded zero valid non-empty samples (empty test set).")
@@ -160,6 +162,8 @@ class EvaluationEngine:
             all_anomaly_maps.append(anom_maps)
             all_image_labels.append(image_labels)
             all_gt_masks.append(gt_masks)
+            if return_predictions:
+                all_images.append(test_images)
             del test_images
 
         end_infer = time.perf_counter()
@@ -171,14 +175,18 @@ class EvaluationEngine:
             global_anomaly_maps = np.concatenate(all_anomaly_maps, axis=0)
             global_image_labels = np.concatenate(all_image_labels, axis=0)
             global_gt_masks = np.concatenate(all_gt_masks, axis=0)
+            global_images = np.concatenate(all_images, axis=0) if (return_predictions and all_images is not None and len(all_images) > 0) else None
         else:
             global_image_scores = np.array([], dtype=float)
             global_anomaly_maps = np.array([], dtype=float)
             global_image_labels = np.array([], dtype=int)
             global_gt_masks = np.array([], dtype=int)
+            global_images = np.array([], dtype=float) if return_predictions else None
 
         # Release intermediate lists
         del all_image_scores, all_anomaly_maps, all_image_labels, all_gt_masks
+        if return_predictions and all_images is not None:
+            del all_images
 
         # 4. Compute global evaluation metrics
         image_auroc = compute_image_auroc(global_image_labels, global_image_scores)
@@ -186,10 +194,7 @@ class EvaluationEngine:
         pixel_auroc = compute_pixel_auroc(global_gt_masks, global_anomaly_maps)
         pixel_ap = compute_pixel_ap(global_gt_masks, global_anomaly_maps)
 
-        # Release global arrays
-        del global_image_labels, global_gt_masks, global_image_scores, global_anomaly_maps
-
-        return {
+        metrics_result = {
             "image_auroc": image_auroc,
             "image_ap": image_ap,
             "pixel_auroc": pixel_auroc,
@@ -197,3 +202,19 @@ class EvaluationEngine:
             "training_time": training_time,
             "inference_time": inference_time,
         }
+
+        if return_predictions:
+            metrics_result["predictions"] = {
+                "images": global_images,
+                "labels": global_image_labels,
+                "masks": global_gt_masks,
+                "image_scores": global_image_scores,
+                "anomaly_maps": global_anomaly_maps,
+            }
+
+        # Release global arrays
+        del global_image_labels, global_gt_masks, global_image_scores, global_anomaly_maps
+        if global_images is not None:
+            del global_images
+
+        return metrics_result

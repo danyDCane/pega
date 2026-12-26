@@ -1,7 +1,13 @@
+import os
+import sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
+sys.path.insert(0, os.path.dirname(__file__))
+
 # MVTec-AD Benchmark CLI Runner
 import argparse
 import re
 import torch
+import numpy as np
 from typing import Dict, Any, Optional, Sequence, Tuple
 
 from benchmark.datasets.mvtec import MVTecDatasetAdapter
@@ -22,6 +28,8 @@ def _validate_args(parsed_args: argparse.Namespace, parser: argparse.ArgumentPar
         parser.error("--num-neighbors must be greater than 0.")
     if not (0.0 < parsed_args.sampling_ratio <= 1.0):
         parser.error("--sampling-ratio must satisfy 0.0 < ratio <= 1.0.")
+    if parsed_args.num_samples <= 0:
+        parser.error("--num-samples must be greater than 0.")
 
     device_normalized = parsed_args.device.strip().lower()
     if not _DEVICE_PATTERN.match(device_normalized):
@@ -133,6 +141,23 @@ def parse_args(args: Optional[Sequence[str]] = None) -> argparse.Namespace:
         default="outputs/results",
         help="Directory to save experiment JSON and CSV results."
     )
+    parser.add_argument(
+        "--visualize",
+        action="store_true",
+        help="Generate anomaly localization heatmaps and summary charts after benchmark run."
+    )
+    parser.add_argument(
+        "--num-samples",
+        type=int,
+        default=8,
+        help="Number of test samples to visualize when --visualize is enabled (must be > 0)."
+    )
+    parser.add_argument(
+        "--viz-output-dir",
+        type=str,
+        default="outputs/visualizations",
+        help="Directory to save visualizations and charts."
+    )
     parsed_args = parser.parse_args(args)
     _validate_args(parsed_args, parser)
     return parsed_args
@@ -206,12 +231,15 @@ def main(args: Optional[Sequence[str]] = None) -> Dict[str, Any]:
             "batch_size": parsed_args.batch_size,
         }
 
+    import uuid
+    run_id = str(uuid.uuid4())
+
     engine = EvaluationEngine(dataset=dataset, model=model, batch_size=parsed_args.batch_size)
 
     print("Running EvaluationEngine workflow...")
-    results = engine.run()
+    results = engine.run(return_predictions=parsed_args.visualize)
 
-    print(f"Exporting experiment results to '{parsed_args.output_dir}'...")
+    print(f"Exporting experiment results to '{parsed_args.output_dir}' (run_id={run_id})...")
     saved_paths = save_experiment_results(
         results=results,
         model_name=model_display_name,
@@ -221,9 +249,69 @@ def main(args: Optional[Sequence[str]] = None) -> Dict[str, Any]:
         gpu_name=gpu_name,
         config=config,
         output_dir=parsed_args.output_dir,
+        run_id=run_id,
     )
     print(f"Saved JSON result to: {saved_paths['json_path']}")
     print(f"Saved CSV summary to: {saved_paths['csv_path']}")
+
+    # Optional visualization integration if --visualize is requested
+    if parsed_args.visualize:
+        print("\n[*] Generating anomaly localization visualizations and charts...")
+        preds = results.get("predictions")
+        if preds is not None:
+            test_images = preds["images"]
+            image_labels = preds["labels"]
+            gt_masks = preds["masks"]
+            image_scores = preds["image_scores"]
+            anomaly_maps = preds["anomaly_maps"]
+
+            from benchmark.utils.anomaly_viz import select_visualization_samples, render_four_panel_visualization
+            import os
+
+            selected_samples = select_visualization_samples(
+                images=test_images,
+                labels=image_labels,
+                masks=gt_masks,
+                scores=image_scores,
+                num_samples=parsed_args.num_samples
+            )
+
+            viz_out_dir = os.path.join(parsed_args.viz_output_dir, parsed_args.category, run_id[:8])
+            os.makedirs(viz_out_dir, exist_ok=True)
+
+            global_min = float(anomaly_maps.min())
+            global_max = float(anomaly_maps.max())
+
+            for sample in selected_samples:
+                idx = sample["sample_index"]
+                score = sample["score"]
+                label = sample["label"]
+                image = sample["image"]
+                mask = sample["mask"]
+                anom_map = anomaly_maps[idx]
+
+                filename = f"{model_display_name}_{parsed_args.category}_sample_{idx:03d}_{'anomaly' if label==1 else 'normal'}.png"
+                output_path = os.path.join(viz_out_dir, filename)
+
+                render_four_panel_visualization(
+                    image=image,
+                    gt_mask=mask,
+                    anomaly_map=anom_map,
+                    score=score,
+                    label=label,
+                    sample_id=idx,
+                    category=parsed_args.category,
+                    output_path=output_path,
+                    global_min=global_min,
+                    global_max=global_max
+                )
+                print(f"    [+] Saved heatmap visualization: {output_path}")
+
+            # Also generate metrics & runtime charts using visualize_results logic if csv exists
+            from visualize_results import generate_visualizations
+            csv_path = saved_paths["csv_path"]
+            generate_visualizations(csv_path=csv_path, model=model_display_name, category=parsed_args.category, output_dir=parsed_args.viz_output_dir)
+            print(f"    [+] Generated summary charts in '{parsed_args.viz_output_dir}'")
 
     print("\n--------------------------------------------------")
     print(f"{model_display_name} Benchmark Results ({parsed_args.category}):")

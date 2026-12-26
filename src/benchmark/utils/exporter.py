@@ -13,6 +13,7 @@ def save_experiment_results(
     gpu_name: Optional[str] = None,
     config: Optional[Dict[str, Any]] = None,
     output_dir: str = "outputs/results",
+    run_id: Optional[str] = None,
 ) -> Dict[str, str]:
     """
     Save evaluation results and metadata to structured JSON and CSV files.
@@ -34,6 +35,13 @@ def save_experiment_results(
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
+    import uuid
+    if run_id is None:
+        run_id = str(uuid.uuid4())
+
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+
     timestamp = datetime.now(timezone.utc).isoformat()
     config_dict = config if config is not None else {}
 
@@ -51,6 +59,7 @@ def save_experiment_results(
 
     # Construct complete unified experiment record
     record = {
+        "run_id": run_id,
         "timestamp": timestamp,
         "model": model_name,
         "dataset": dataset_name,
@@ -74,9 +83,8 @@ def save_experiment_results(
         raise TypeError(f"Object of type {type(obj)} is not JSON serializable")
 
     # 1. Save JSON (independent file per run using timestamp format)
-    # Sanitize timestamp for filename usage
     safe_timestamp = timestamp.replace(":", "-").replace(".", "-")
-    json_filename = f"{model_name}_{category}_{safe_timestamp}.json"
+    json_filename = f"{model_name}_{category}_{run_id[:8]}_{safe_timestamp}.json"
     json_filepath = out_path / json_filename
 
     with open(json_filepath, "w", encoding="utf-8") as f:
@@ -87,6 +95,7 @@ def save_experiment_results(
     
     # Flatten record for CSV representation
     flat_record = {
+        "run_id": run_id,
         "timestamp": timestamp,
         "model": model_name,
         "dataset": dataset_name,
@@ -110,11 +119,53 @@ def save_experiment_results(
     fieldnames = list(flat_record.keys())
     file_exists = csv_filepath.exists()
 
-    with open(csv_filepath, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        if not file_exists:
+    existing_rows = []
+    existing_fieldnames = []
+    if file_exists:
+        with open(csv_filepath, "r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames:
+                existing_fieldnames = list(reader.fieldnames)
+            for row in reader:
+                existing_rows.append(row)
+
+    if file_exists and "run_id" not in existing_fieldnames:
+        bak_path = csv_filepath.with_suffix(csv_filepath.suffix + ".bak")
+        import shutil
+        shutil.copy2(csv_filepath, bak_path)
+
+        all_fields = existing_fieldnames.copy()
+        if "run_id" not in all_fields:
+            all_fields.insert(0, "run_id")
+
+        updated_rows = []
+        for row in existing_rows:
+            new_row = {field: "" for field in all_fields}
+            for k, v in row.items():
+                if k in new_row:
+                    new_row[k] = v
+            new_row["run_id"] = ""
+            updated_rows.append(new_row)
+
+        new_flat_record = {field: "" for field in all_fields}
+        for k, v in flat_record.items():
+            if k in new_flat_record:
+                new_flat_record[k] = v
+        updated_rows.append(new_flat_record)
+
+        with open(csv_filepath, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=all_fields, extrasaction="ignore")
             writer.writeheader()
-        writer.writerow(flat_record)
+            writer.writerows(updated_rows)
+    else:
+        with open(csv_filepath, "a", newline="", encoding="utf-8") as f:
+            if not file_exists:
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerow(flat_record)
+            else:
+                writer = csv.DictWriter(f, fieldnames=existing_fieldnames, extrasaction="ignore")
+                writer.writerow(flat_record)
 
     return {
         "json_path": str(json_filepath.resolve()),
