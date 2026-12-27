@@ -68,3 +68,9 @@
 |---|---|---|
 | Dummy dtype 與 global metrics test | Addressed | 後續 CLI/Engine tests 已補強 dtype 與 global metrics coverage |
 | Engine memory、abstract interface 與 fallback 邊界 | Pending | 後續 Stage 10/12 reviews 仍發現全量累積與介面風險 |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Dummy dtype and global metrics coverage | Done | Current full pytest run: 116 passed. |
+| Engine memory/fallback concerns | Accepted limitation | Batch paths are tested, but full prediction accumulation and fallback behavior remain known limitations. |

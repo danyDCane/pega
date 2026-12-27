@@ -88,3 +88,9 @@
 |---|---|---|
 | AUROC=1.0 的資料洩漏與指標錯誤疑慮 | Closed | Review 未發現 data leakage 或 label direction error |
 | 固定 seed 與跨類別泛化 | Pending | 已加入 PaDiM seed，完整跨類別 benchmark 尚未完成 |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| AUROC=1.0 leakage/label-direction concern | Done | Historical sanity-check conclusion remains closed; current suite passes 116 tests. |
+| PatchCore reproducibility seed | Accepted limitation | PatchCore still does not expose/fix a seed; this is documented as a known limitation. |

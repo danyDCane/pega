@@ -58,3 +58,10 @@
 |---|---|---|
 | CLI 驗證、device metadata、dataset summary 與測試缺口 | Addressed | Stage 8B-1R 已完成對應修正與測試 |
 | 真實 GPU CLI、跨平台預設路徑與 Engine memory | Pending | 報告已列為後續工作，Stage 12 仍未完成 batch readiness |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| CLI device metadata, dataset summary, and validation | Done | Source checks are covered by the full 116-test suite. |
+| Real GPU CLI E2E | Done | `docs/results/all_runs.csv` contains 30 records with `device=cuda` and `gpu=NVIDIA GeForce RTX 3060 Laptop GPU`. |
+| Peak-memory profiling | Accepted limitation | All 15 categories completed on the current 6 GB GPU, but peak memory was not measured. |

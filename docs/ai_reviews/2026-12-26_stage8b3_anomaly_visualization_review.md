@@ -50,3 +50,9 @@
 |---|---|---|
 | 四宮格 Heatmap renderer 與基本測試 | Addressed | 模組與測試已加入工作樹 |
 | Standalone inference、完整測試集 RAM 與 run_id 整合 | Pending | Stage 10/12 仍確認這些整合問題 |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Heatmap renderer correctness | Done | Heatmap tests and the full 116-test suite pass. |
+| Standalone regeneration and full-test-set memory | Accepted limitation | Heatmaps require a benchmark run with --visualize; engine visualization retains complete prediction arrays. |

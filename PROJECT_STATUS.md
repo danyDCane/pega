@@ -1,6 +1,6 @@
 # MVTec-AD Benchmark Pipeline — 專案狀態
 
-> 最後更新：2026-12-26  
+> 最後更新：2026-12-27
 > 專案：Pegatron ML Engineer Assignment 2  
 > 資料集：MVTec-AD（Voxel51）  
 > 作業截止：2026-12-27  
@@ -99,7 +99,7 @@ pega/
 
 | 項目 | 狀態 |
 |---|---|
-| Stage 10 — Unified Benchmark Pipeline Integration | 已完成 (`scripts/run_benchmark.py`, `src/benchmark/utils/exporter.py`, `tests/test_cli.py`)，執行一次 `scripts/run_benchmark.py` 即可在單次推論完成後自動產出 CSV 紀錄、JSON 記錄、Metrics 統計圖表、Runtime 統計圖表及 Anomaly Heatmaps，支援唯一 `run_id` 貫穿所有輸出，新增 `--visualize` 與 `--num-samples` 參數控制，嚴格遵循不重複 fit/predict、保持全域 Metrics 正確與維持記憶體高效；新增並通過 2 項單元測試，完整 pytest 共 **88 項 100% 全數透過** |
+| Stage 10 — Unified Benchmark Pipeline Integration | 已完成 (`scripts/run_benchmark.py`, `src/benchmark/utils/exporter.py`, `tests/test_cli.py`)，執行一次 `scripts/run_benchmark.py` 即可在單次推論完成後自動產出 CSV 紀錄、JSON 記錄、Metrics 統計圖表、Runtime 統計圖表及 Anomaly Heatmaps，支援唯一 `run_id` 貫穿 JSON 與熱圖輸出，新增 `--visualize` 與 `--num-samples` 參數控制；完整 pytest 共 **116 項 100% 全數透過** |
 | Stage 9A — README Delivery Refinement | 已完成根目錄 `README.md` 完整化，全面涵蓋 Project Overview、System Architecture、Environment Setup、Dataset Preparation、Execution、Visualization、Results、Testing 與 AI Tools 9 大項目；已同步更新 `docs/AI_USAGE_LOG.md` |
 | Stage 8B-3 — Anomaly Localization Visualization | 已完成 (`src/benchmark/utils/anomaly_viz.py`, `scripts/visualize_anomalies.py`, `tests/test_visualize_anomalies.py`)，實作獨立的異常定位四宮格視覺化模組（原始影像、GT Mask、異常熱圖、Overlay），支援正常與異常樣本均衡選取、熱圖與影像尺寸不一致自動重取樣、高解析度 300 DPI PNG 輸出與完整錯誤處理，並新增 6 項單元測試；完整 pytest 共 **92 項 100% 通過**；審查與紀錄存於 `docs/ai_reviews/2026-12-26_stage8b3_anomaly_visualization_review.md` |
 | Stage 8B-1R — CLI Review-driven Refinement | 已完成 (`scripts/run_benchmark.py`, `src/benchmark/datasets/{base,mvtec}.py`, `tests/test_cli.py`, `tests/test_mvtec_dataset.py`)，依 Antigravity Review 修正 Dummy CPU Device Metadata、補齊 CLI 數值/範圍/`cuda:N` 裝置驗證、新增 `BaseDatasetAdapter.get_summary()` 公開統計介面、清理未使用 import/死碼/warning，並補強 PatchCore (Mock)、參數傳遞與 JSON/CSV 內容測試；審查與修正紀錄存於 `docs/ai_reviews/2026-12-26_stage8b1_cli_review_and_refinement.md`，完整 pytest **75 項 100% 通過**（PatchCore CLI 真實 GPU 端對端驗證尚未執行） |
@@ -116,7 +116,11 @@ pega/
 | Evaluation Engine | 已完成 |
 | Evaluation Metrics | 已完成 |
 | CLI Runner | 已完成（`scripts/run_benchmark.py`） |
-| Unit Tests | 已完成（共 86 項測試 100% 通過） |
+| Unit Tests | 已完成（共 116 項測試 100% 通過；含 PaDiM、批次執行與下載腳本測試） |
+| PaDiM Model | 已完成（`src/benchmark/models/padim.py`、`tests/test_padim.py`，並有 15 類 CUDA 執行紀錄） |
+| Batch Benchmark Runner | 已完成（批次子程序、失敗後繼續、跳過有效結果、`--force`、`--summary-only` 與自動彙整） |
+| Full Dataset Benchmark | 已完成（`docs/results/all_runs.csv` 與 `model_category_matrix.csv` 共 30 組；PatchCore/PaDiM 各 15 類） |
+| Dataset Download Script | 已完成（固定 revision 與結構驗證；從空目錄完整下載仍待實證） |
 | Visualization | 已完成（`scripts/visualize_results.py`，已產出 PatchCore transistor Metrics / Runtime 圖表） |
 
 ## 1.5 AI 工具分工
@@ -148,7 +152,43 @@ pega/
 - [x] 保存本階段審查與修正紀錄至 `docs/ai_reviews/2026-12-26_stage8b2_visualization_review.md`。
 - [x] 重新執行完整 `pytest`，共 86 項單元測試 100% 全數透過（2 warnings 皆為第三方 `timm`/`anomalib` FutureWarning）。
 
-## 3. Review Index
+## 3. Review Index — Current Resolution (2026-12-27)
+
+The original review findings, verdicts, and dates are historical records and remain unchanged. The statuses below reflect the current checkout.
+
+| Review | Original verdict | Current status | Evidence |
+|---|---|---|---|
+| Engine memory review (2026-12-24) | PASS WITH CONCERNS | Resolved with accepted limitations | Batch iterators are covered by the 116-test suite; full prediction/embedding accumulation remains documented as a limitation. |
+| Stage 5D Code Review (2026-12-25) | PASS WITH CONCERNS | Resolved with accepted limitations | Dtype/global-metric coverage passes; engine memory/fallback limitations remain. |
+| PatchCore AUROC Sanity Check (2026-12-26) | PASS | Resolved with accepted limitations | Leakage concern is closed; PatchCore seed is still not fixed. |
+| Stage 8B-1 CLI Review (2026-12-26) | PASS WITH ISSUES | Done | `all_runs.csv` contains 30 CUDA runs on RTX 3060 Laptop GPU; CLI E2E is evidenced by those records. |
+| Stage 8B-2 Visualization Review (2026-12-26) | PASS WITH ISSUES | Resolved with accepted limitations | Charts pass tests; chart filenames still omit `run_id`. |
+| Stage 8B-3 Anomaly Visualization Review (2026-12-26) | PASS WITH ISSUES | Resolved with accepted limitations | Heatmap renderer is tested; standalone regeneration and full-test-set memory remain limitations. |
+| Dataset Generalization Audit (2026-12-27) | PASS WITH ISSUES | Resolved with accepted limitations | All 15 categories were executed; peak memory was not measured. |
+| Stage 10 Unified Benchmark Pipeline Integration (2026-12-27) | FAIL | Resolved with accepted limitations | Same-run predictions feed heatmaps and JSON has `run_id`; chart run isolation and visualization memory remain limitations. |
+| Stage 11 PaDiM Model Integration (2026-12-27) | FAIL | Resolved with accepted limitations | `all_runs.csv` contains 15 PaDiM CUDA runs on RTX 3060 Laptop GPU; PaDiM CLI integration is done, while memory/numerical-test limitations remain. |
+| Stage 12 Full Dataset Benchmark Readiness (2026-12-27) | FAIL | Pending | `all_runs.csv` and `model_category_matrix.csv` contain 30 matching runs, but download-from-empty verification remains pending. |
+| README Independent Technical Review (2026-12-27) | Requires Significant Revisions | Done | README was updated; the full suite reports 116 passed and documented paths/CLI match current implementation. |
+
+### Current status definitions
+
+- **Done**: Finding was corrected and verified with source, test, or result evidence.
+- **Accepted limitation**: The core finding was addressed, but a known limitation remains intentionally documented and is not claimed as fixed.
+- **Not applicable**: The recommendation was not adopted, with a documented reason.
+- **Pending**: The finding remains unresolved or lacks sufficient verification evidence.
+
+### Current status counts
+
+- Done: 2 reviews
+- Resolved with accepted limitations: 8 reviews
+- Pending: 1 review
+- Not applicable: 0 reviews
+
+### Pending items
+
+- Complete download from an empty directory has not been executed and verified.
+
+## 3. Historical snapshot（已被上方最新狀態取代）
 
 ### Latest review: README Independent Technical Review (2026-12-27)
 

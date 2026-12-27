@@ -61,3 +61,9 @@
 |---|---|---|
 | Metrics / Runtime charts 基本產出 | Addressed | Charts script 與測試已存在 |
 | 多模型、多類別與 run-level 隔離 | Pending | Stage 10/12 仍確認 Charts 未依 run_id 隔離 |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Metrics/runtime chart generation | Done | Visualization tests pass and current README documents the generated outputs. |
+| Chart filenames omit run_id | Accepted limitation | visualize_results.py still names charts by model/category, so reruns can overwrite them. |

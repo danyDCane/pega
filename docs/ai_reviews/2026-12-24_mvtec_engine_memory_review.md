@@ -57,3 +57,10 @@
 | Dataset / Engine 改為 iterator 路徑 | Partially addressed | CLI 已使用 batch iterators |
 | 全量 arrays 與 concatenate memory peak | Pending | Stage 10/12 review 確認仍存在 |
 | 模型 embedding 線性記憶體 | Pending | PatchCore / PaDiM 仍保留全量 embeddings |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Dataset/engine batch iterators | Done | Current implementation uses batch iterators and the full suite passes 116 tests. |
+| Full prediction-array concatenation memory peak | Accepted limitation | src/benchmark/engine.py still concatenates global prediction arrays; this remains documented and was not changed in this status update. |
+| PatchCore/PaDiM embedding memory | Accepted limitation | All 15 categories for both models completed on the current 6 GB GPU; no peak-memory profiling was performed. |

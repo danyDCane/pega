@@ -117,3 +117,9 @@ The commands do not state that a manifest must exist, anomaly samples require va
 ## Final delivery decision
 
 **Not ready for submission as a technical README.** The implementation may be usable after following source-level assumptions, but the README currently causes a clean-user setup failure and reports validation status that cannot be reproduced from the checkout. It becomes reviewable after the P0/P1 items are resolved and the README is regenerated from verified CLI behavior.
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| README dataset contract and unsupported fallback wording | Done | Current README requires the manifest schema and documents the actual paths. |
+| README defaults, model list, batch runner, outputs, and test status | Done | Current README reflects the CLI/source and records the verified 116-test result. |

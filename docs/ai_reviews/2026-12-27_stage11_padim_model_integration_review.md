@@ -24,3 +24,12 @@
 ## 驗證紀錄
 
 使用 `conda` 環境並設定 `pythonpath=src` 執行 `tests/test_padim.py`，結果為 5 passed、2 warnings。未執行 GPU Benchmark，也未驗證真實 MVTec CLI 端對端流程。
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| PaDiM source and tests included in the checkout | Done | src/benchmark/models/padim.py and tests/test_padim.py are present; full suite reports 116 passed. |
+| PaDiM CLI integration | Done | `docs/results/all_runs.csv` contains 15 PaDiM records with `device=cuda` and `gpu=NVIDIA GeForce RTX 3060 Laptop GPU`; run IDs match `model_category_matrix.csv`. |
+| PaDiM memory-bank behavior | Accepted limitation | All 15 PaDiM categories completed on the current 6 GB GPU, but no peak-memory profiling was performed. |
+| PaDiM numerical validation depth | Accepted limitation | Existing tests emphasize shapes/consistency; broader numerical reference validation is not included. |
+| Stage 10 run-id/charts/visualization memory | Resolved with accepted limitations | Run-id and same-inference behavior are evidenced; chart overwrite and visualization memory limitations remain. |

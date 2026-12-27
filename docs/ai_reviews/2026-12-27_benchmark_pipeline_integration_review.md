@@ -81,3 +81,11 @@ Exporter 只產生 timestamp。CSV 與 JSON 會在同一次呼叫中共享該 ti
 | CLI 未統一產生全部輸出 | Pending | 沒有 run-level output manifest |
 | 缺少穩定 run_id 關聯所有輸出 | Pending | Charts 仍未依 run_id 篩選，Heatmap 仍使用截短識別字 |
 | Visualization 保存完整測試集 | Pending | Engine 仍會累積並 concatenate 全量 arrays |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Per-image maps and same-inference heatmaps | Done | run_benchmark.py calls engine.run(return_predictions=True) for visualization; the full suite passes 116 tests. |
+| Unified CLI/export and shared run_id | Done | Export receives run_id; heatmaps use the same run-id prefix. |
+| Chart run isolation | Accepted limitation | Metrics/runtime chart filenames still omit run_id and can be overwritten by reruns. |
+| Visualization memory | Accepted limitation | The engine retains complete prediction arrays when visualization is enabled. |

@@ -94,3 +94,13 @@ outputs/
 | Charts / Heatmaps 沒有完整 run-isolation | Pending | 尚未改為 run-specific output directory |
 | Visualization 與模型 embeddings 有記憶體風險 | Pending | 尚未完成串流選樣或 memory profiling |
 | 沒有 30 組完整性彙整 | Pending | 尚未輸出 missing/failed matrix |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Batch runner execution, failure continuation, skip, force, summary-only, and aggregation | Done | Source inspection and batch tests are covered by the full 116-test suite. |
+| Missing experiment manifest/experiment_key and outputs/runs layout | Accepted limitation | The implemented contract uses latest valid JSON under outputs/full/results; the alternative manifest/run layout was not adopted. |
+| Chart/heatmap run isolation | Accepted limitation | Heatmaps use category/run-id-prefix directories; chart filenames still omit run_id. |
+| Visualization memory | Accepted limitation | Visualization retains complete test predictions for rendering. |
+| 30 result rows and real GPU execution | Done | `docs/results/all_runs.csv` has 30 rows, 15 PatchCore and 15 PaDiM; every row has `device=cuda`, `gpu=NVIDIA GeForce RTX 3060 Laptop GPU`, and matching `run_id` with `model_category_matrix.csv`. |
+| Download from an empty directory | Pending | The fixed revision and verifier are present, but no from-zero full download execution evidence is recorded. |

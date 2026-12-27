@@ -97,3 +97,10 @@
 |---|---|---|
 | Dataset schema、mask、category routing 與 iterator path | Addressed / verified | 程式碼與資料集盤點已完成 |
 | 大類別 memory、灰階影響與跨類別端對端執行 | Pending | 尚未完成完整 15 類別 benchmark，Stage 12 仍為 FAIL |
+## Resolution Status — Current (2026-12-27)
+
+| Finding | Status | Evidence |
+|---|---|---|
+| Dataset schema, mask, category routing, and iterator path | Done | Dataset/download tests pass and the full suite reports 116 passed. |
+| Cross-15-category execution | Done | `docs/results/all_runs.csv` contains 30 CUDA records covering 15 PatchCore and 15 PaDiM categories. |
+| Peak-memory measurement | Accepted limitation | All categories completed on the current 6 GB GPU, but peak memory was not measured. |
