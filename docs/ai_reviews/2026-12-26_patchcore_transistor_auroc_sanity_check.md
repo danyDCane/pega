@@ -81,3 +81,10 @@
 - 在 `PatchCoreAdapter` 或實驗入口提供固定隨機種子（reproducibility seed）。
 - 擴充評估至較困難的 MVTec-AD 類別以檢視泛化與瓶頸。
 - 視需求補充異常熱圖（anomaly heatmap）視覺化，檢視 `Pixel AP ≈ 0.675` 的具體誤報／漏報區域。
+
+## Resolution Status
+
+| Finding | Status | Current result |
+|---|---|---|
+| AUROC=1.0 的資料洩漏與指標錯誤疑慮 | Closed | Review 未發現 data leakage 或 label direction error |
+| 固定 seed 與跨類別泛化 | Pending | 已加入 PaDiM seed，完整跨類別 benchmark 尚未完成 |

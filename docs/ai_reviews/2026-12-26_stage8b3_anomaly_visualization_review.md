@@ -43,3 +43,10 @@
 ## 3. Limitations & Future Work
 
 - Visualization generation relies on model inference on test samples; running PatchCore on real GPU datasets requires a CUDA-enabled environment.
+
+## Resolution Status
+
+| Finding | Status | Current result |
+|---|---|---|
+| 四宮格 Heatmap renderer 與基本測試 | Addressed | 模組與測試已加入工作樹 |
+| Standalone inference、完整測試集 RAM 與 run_id 整合 | Pending | Stage 10/12 仍確認這些整合問題 |

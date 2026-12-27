@@ -61,3 +61,10 @@
 2. 在 `tests/test_engine.py` 補一個決定性多 batch 測試，驗證 Global AUROC/AP 與 batch 平均不同。
 3. 視需要處理 `BaseDatasetAdapter` `@abstractmethod` 與 `engine.py` 空 batch 順序 / 逐項 `del`。
 4. 進入 PatchCore / PaDiM 時預設使用 `img_size=(224, 224)` 或 `(256, 256)` 並輸出 `np.float32`。
+
+## Resolution Status
+
+| Finding | Status | Current result |
+|---|---|---|
+| Dummy dtype 與 global metrics test | Addressed | 後續 CLI/Engine tests 已補強 dtype 與 global metrics coverage |
+| Engine memory、abstract interface 與 fallback 邊界 | Pending | 後續 Stage 10/12 reviews 仍發現全量累積與介面風險 |

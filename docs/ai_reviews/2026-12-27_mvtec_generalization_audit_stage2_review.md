@@ -90,3 +90,10 @@
 | **推論但尚未驗證** | `hazelnut` / `screw` 等較大類別在 `224×224` 以上的實際 RAM/VRAM 峰值；灰階轉三通道套用 ImageNet normalize 的實際表現；`NEAREST` 下採樣對極小瑕疵像素指標的實際影響。 |
 | **原 Audit 判斷有誤／需修正表述** | 若原 Audit 宣稱「`memory_bank` 在訓練開頭會清空」→ 不符（僅在成功結束時覆寫，中途例外會殘留舊值）；若宣稱「`EvaluationEngine` 全流程皆無全域累積」→ 不符（仍累積全部 `anomaly_maps`/`gt_masks` 與訓練 `embedding_store`）；若宣稱「CLI 會因 `get_train_data()` 爆 RAM」→ 不符（CLI 不走該路徑，風險主要在 `img_size=None` 原圖尺寸）。 |
 | **建議後續實驗驗證** | 抽測困難／灰階／大樣本類別（如 `screw`、`grid`、`hazelnut`、`cable`）驗證 CLI 端對端執行、Pixel AP、耗時與記憶體使用；若未來重用同一 `PatchCoreAdapter` 實例，建議在 `fit()` / `fit_batches()` 開頭重置 `memory_bank`。 |
+
+## Resolution Status
+
+| Finding | Status | Current result |
+|---|---|---|
+| Dataset schema、mask、category routing 與 iterator path | Addressed / verified | 程式碼與資料集盤點已完成 |
+| 大類別 memory、灰階影響與跨類別端對端執行 | Pending | 尚未完成完整 15 類別 benchmark，Stage 12 仍為 FAIL |

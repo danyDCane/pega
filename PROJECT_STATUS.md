@@ -147,3 +147,35 @@ pega/
 - [x] 實際執行產出真實數據圖表：`outputs/visualizations/patchcore_transistor_metrics.png` 與 `outputs/visualizations/patchcore_transistor_runtime.png`（PatchCore / transistor 共 2 Runs），並修正 `findfont` 警告。
 - [x] 保存本階段審查與修正紀錄至 `docs/ai_reviews/2026-12-26_stage8b2_visualization_review.md`。
 - [x] 重新執行完整 `pytest`，共 86 項單元測試 100% 全數透過（2 warnings 皆為第三方 `timm`/`anomalib` FutureWarning）。
+
+## 3. Review Index
+
+### Latest review: README Independent Technical Review (2026-12-27)
+
+- [x] Completed an independent, read-only technical review of `README.md` against the current source, CLI help, batch runner, exporter, dataset adapter, and tests.
+- [x] Verified full-suite status: `python -m pytest -o pythonpath=src -q` fails during collection because `tests/test_batch_benchmark.py:94-95` has an empty `except SystemExit:` block.
+- [x] Verified partial status: excluding that broken module gives `96 passed` and 2 dependency `FutureWarning`s.
+- [x] Recorded findings covering the dataset manifest contract, incorrect defaults, missing PaDiM/batch documentation, output layout, and stale test count.
+- [x] Review report: `docs/ai_reviews/2026-12-27_readme_independent_technical_review.md`
+- [ ] Remaining: repair batch test collection, rerun the complete suite, and revise README P0/P1 findings before submission.
+
+此表只保留各次 review 的判定、重點與目前狀態。問題細節、檔案位置、修正方案與驗證結果請查看對應報告的 `Resolution Status`。
+
+| Review | 判定 | 重點 | 狀態 | 報告 |
+|---|---|---|---|---|
+| Engine memory review | PASS WITH CONCERNS | iterator 已改善，global memory 仍有風險 | Partially addressed | [`2026-12-24_mvtec_engine_memory_review.md`](docs/ai_reviews/2026-12-24_mvtec_engine_memory_review.md) |
+| Stage 5D Code Review | PASS WITH CONCERNS | dtype、global metrics、fallback 邊界 | Partially addressed | [`2026-12-25_stage5d_code_review_and_verification.md`](docs/ai_reviews/2026-12-25_stage5d_code_review_and_verification.md) |
+| PatchCore AUROC Sanity Check | PASS | 未發現 data leakage 或指標錯誤 | Closed | [`2026-12-26_patchcore_transistor_auroc_sanity_check.md`](docs/ai_reviews/2026-12-26_patchcore_transistor_auroc_sanity_check.md) |
+| Stage 8B-1 CLI Review | PASS WITH ISSUES | CLI 驗證已補強，GPU/跨平台/memory 仍待處理 | Partially addressed | [`2026-12-26_stage8b1_cli_review_and_refinement.md`](docs/ai_reviews/2026-12-26_stage8b1_cli_review_and_refinement.md) |
+| Stage 8B-2 Visualization Review | PASS WITH ISSUES | Charts 已建立，run-level 隔離未完成 | Pending follow-up | [`2026-12-26_stage8b2_visualization_review.md`](docs/ai_reviews/2026-12-26_stage8b2_visualization_review.md) |
+| Stage 8B-3 Anomaly Visualization Review | PASS WITH ISSUES | Heatmap renderer 已建立，整合與 memory 未完成 | Pending follow-up | [`2026-12-26_stage8b3_anomaly_visualization_review.md`](docs/ai_reviews/2026-12-26_stage8b3_anomaly_visualization_review.md) |
+| Dataset Generalization Audit | PASS WITH ISSUES | schema/path 正確，大類別與跨類別實驗待驗證 | Pending follow-up | [`2026-12-27_mvtec_generalization_audit_stage2_review.md`](docs/ai_reviews/2026-12-27_mvtec_generalization_audit_stage2_review.md) |
+| Stage 10：Unified Benchmark Pipeline Integration | FAIL | run_id 關聯、Charts 隔離、Visualization 記憶體與重複 inference | Pending | [`2026-12-27_benchmark_pipeline_integration_review.md`](docs/ai_reviews/2026-12-27_benchmark_pipeline_integration_review.md) |
+| Stage 11：PaDiM Model Integration | FAIL | Git 追蹤、真實 CLI 驗證與 PaDiM memory_bank | Pending | [`2026-12-27_stage11_padim_model_integration_review.md`](docs/ai_reviews/2026-12-27_stage11_padim_model_integration_review.md) |
+| Stage 12：Full Dataset Benchmark Readiness | FAIL | Batch Runner、failure/resume、輸出隔離與 30 組完整性 | Pending | [`2026-12-27_stage12_full_dataset_benchmark_readiness_review.md`](docs/ai_reviews/2026-12-27_stage12_full_dataset_benchmark_readiness_review.md) |
+
+### Review status rules
+
+- `Pending` 表示 review 已指出問題，但尚未完成修正與驗證。
+- `In Progress` 表示已有修正，仍有測試或實際執行尚未完成。
+- `Done` 只有在修正、測試、輸出檢查與必要實際驗證都完成後使用。

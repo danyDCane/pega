@@ -71,3 +71,13 @@ Exporter 只產生 timestamp。CSV 與 JSON 會在同一次呼叫中共享該 ti
 ## 驗證狀態
 
 本次只讀取程式碼與未提交檔案進行資料流分析，未修改程式碼，未執行測試，也未執行完整 Benchmark。
+
+## Resolution Status
+
+| Finding | Status | Verification |
+|---|---|---|
+| EvaluationEngine 未提供可控的 per-image maps 介面 | Pending | 尚未改為串流 callback 或選樣 sink |
+| Heatmap 存在重複 inference 路徑 | Pending | 獨立 `visualize_anomalies.py` 仍可自行 fit/predict |
+| CLI 未統一產生全部輸出 | Pending | 沒有 run-level output manifest |
+| 缺少穩定 run_id 關聯所有輸出 | Pending | Charts 仍未依 run_id 篩選，Heatmap 仍使用截短識別字 |
+| Visualization 保存完整測試集 | Pending | Engine 仍會累積並 concatenate 全量 arrays |

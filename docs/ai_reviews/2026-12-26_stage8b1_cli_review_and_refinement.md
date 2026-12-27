@@ -51,3 +51,10 @@
    - `--dataset-root` 預設值仍為 `r"D:\datasets\mvtec-ad"`（跨平台可攜性待後續處理）。
    - `--model dummy` 時未特別警告 PatchCore 專屬參數被忽略。
    - 未修改 `EvaluationEngine` 核心架構與 `PatchCoreAdapter.fit()` 內部寫死的 `batch_size = 32` fallback。
+
+## Resolution Status
+
+| Finding | Status | Current result |
+|---|---|---|
+| CLI 驗證、device metadata、dataset summary 與測試缺口 | Addressed | Stage 8B-1R 已完成對應修正與測試 |
+| 真實 GPU CLI、跨平台預設路徑與 Engine memory | Pending | 報告已列為後續工作，Stage 12 仍未完成 batch readiness |

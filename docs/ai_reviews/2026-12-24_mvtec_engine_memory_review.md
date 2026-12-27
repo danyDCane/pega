@@ -49,3 +49,11 @@
 2. `gt_masks` 改用 `uint8`；`mvtec.py` 預先配置陣列並釋放 `self._raw_samples`。
 3. `engine.py` 在 `fit()` / `predict()` 後釋放不再使用的 `train_data` / `test_images`。
 4. 規定模型 `fit()` / `predict()` 需支援內部 mini-batching（或改用 batch iterator / `Dataset` 介面）。
+
+## Resolution Status
+
+| Finding | Status | Current result |
+|---|---|---|
+| Dataset / Engine 改為 iterator 路徑 | Partially addressed | CLI 已使用 batch iterators |
+| 全量 arrays 與 concatenate memory peak | Pending | Stage 10/12 review 確認仍存在 |
+| 模型 embedding 線性記憶體 | Pending | PatchCore / PaDiM 仍保留全量 embeddings |

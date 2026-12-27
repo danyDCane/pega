@@ -54,3 +54,10 @@
 
 - 目前僅有單一模型（`PatchCore`）與單一類別（`transistor`）的真實 CSV 紀錄，跨模型／跨類別對比圖需待其他模型或類別實驗完成後方可產出。
 - 尚未支援多模型跨圖比較或異常熱圖（anomaly heatmap）視覺化（依本次範圍刻意未納入）。
+
+## Resolution Status
+
+| Finding | Status | Current result |
+|---|---|---|
+| Metrics / Runtime charts 基本產出 | Addressed | Charts script 與測試已存在 |
+| 多模型、多類別與 run-level 隔離 | Pending | Stage 10/12 仍確認 Charts 未依 run_id 隔離 |
