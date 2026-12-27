@@ -1,46 +1,48 @@
-# AI Usage Log & Project Documentation
+# AI 使用紀錄與專案文件
 
-## 1. AI Usage Overview
+## 1. AI 使用概覽
 本專案整合了開發進度與 AI 工具使用狀態，致力於高自動化與透明化的作業流程。
 
-### Current Development Status (2026-12-22)
+### 目前開發狀態（2026-12-22）
 
-| Item | Current Status |
+| 項目 | 目前狀態 |
 |---|---|
-| Primary Coding Tool | Cline |
-| API Provider | Google API |
-| Model 1 | Gemini 3.5 Flash Lite |
-| Model 2 | Gemini 3.1 Flash Lite |
-| Codebase Structure | Initial project skeleton completed |
-| Development Stage | Ready to proceed with pipeline implementation |
+| 主要程式開發工具 | Cline |
+| API 提供者 | Google API |
+| 模型 1 | Gemini 3.5 Flash Lite |
+| 模型 2 | Gemini 3.1 Flash Lite |
+| 程式碼結構 | 已完成初始專案骨架 |
+| 開發階段 | 準備進行 pipeline 實作 |
 
-*Cline is currently the primary development tool. It connects to Google's API and uses Gemini 3.5 Flash Lite and Gemini 3.1 Flash Lite for coding tasks.*
+*目前以 Cline 作為主要程式開發工具，透過 Google API 使用 Gemini 3.5 Flash Lite 與 Gemini 3.1 Flash Lite 執行程式開發工作。*
 
-### AI Tools and Usage Summary
+### AI 工具與使用摘要
 
 | 工具 | 用途 | 狀態 |
 |---|---|---|
-| Cline | 主要 Coding 與開發 | 主要使用中 |
+| Cline | 主要程式開發 | 主要使用中 |
 | ChatGPT | 架構討論與規劃 | 使用中 |
 | Gemini | 第二意見 | 規劃使用 |
-| VS Code Antigravity | Coding 與 Testing | 曾使用／目前非主力 |
-| Codex | Coding 輔助 | 使用中 |
+| VS Code Antigravity | 程式開發與測試 | 曾使用／目前非主力 |
+| Codex | 程式開發輔助 | 使用中 |
 | GitHub Copilot | 程式碼補全 | 規劃使用 |
 | Perplexity | 文件搜尋與 Debug | 規劃使用 |
 | Gemini API | Pipeline 實驗結果分析 | 規劃使用 |
-| Gemini CLI | Coding 與 Testing | 已停用，未使用 |
-| Gemini Code Assist | GitHub PR Review | 已停用，未使用 |
+| Gemini CLI | 程式開發與測試 | 已停用，未使用 |
+| Gemini Code Assist | GitHub PR 審查 | 已停用，未使用 |
 
 ---
 
-## 2. Detailed AI Usage Log (History)
+## 2. AI 詳細使用紀錄（歷史）
 
 
 | 日期 | 工具 | 階段／目的 | Prompt／AI 回答摘要 | 問題與驗證結果 |
 |---|---|---|---|---|
-| 2026-12-27 | Codex | Review Resolution Status Update | Verified the current checkout with `python -m pytest -o pythonpath=src`, inspected the 30-row `docs/results/model_category_matrix.csv`, and updated only current Resolution Status sections in `docs/ai_reviews/` plus the current Review Index in `PROJECT_STATUS.md`. | Full suite: **116 passed, 2 warnings**. Statuses distinguish Done, Accepted limitation, Not applicable, and Pending; unresolved run-id, visualization-memory, seed, numerical-validation, and from-zero-download items were not marked Done. |
-| 2026-12-27 | Cline + Gemini API | Batch Benchmark Runner & Test Suite Enhancement | 修改 `scripts/run_batch_benchmark.py` 與 `tests/test_batch_benchmark.py`：記錄本次執行失敗組合並於結束時列出及以 exit code 1 結束；`failed.txt` 改存至 `output_dir/failed.txt` 附帶 return code 且寫入前建立 `output_dir`；`find_latest_valid_json` 輸出無效 JSON 檔名與原因，並依 JSON 內 timestamp 選最新；`model_comparison.png` 標註三位小數、圖例含 `n=類別數`、`dpi=200` 且不超出圖框；不完整時印出缺少 model 與 category；更新及新增對應單元測試 | `conda run -n mvtec-benchmark python -m pytest tests/test_batch_benchmark.py` 共 12 項單元測試 100% 全數通過 |
-| 2026-12-27 | Codex | README Independent Technical Review | Compared `README.md` with the current CLI, dataset adapter, engine, exporter, batch runner, test suite, and CLI help in the `mvtec-benchmark` Conda environment. | Verdict **Requires Significant Revisions**: full pytest collection fails at `tests/test_batch_benchmark.py:94-95`; 96 tests pass only when that module is excluded. Review: `docs/ai_reviews/2026-12-27_readme_independent_technical_review.md`. |
+| 2026-12-28 | Codex | 移除未使用的 default.yaml 設定檔 | 確認 `configs/default.yaml` 未被程式、腳本或測試讀取後移除檔案，並同步刪除 `README.md` 與 `PROJECT_STATUS.md` 中的過時說明；保留 `PyYAML` 依賴，待另行確認 | 已完成引用盤點與文件同步；未執行測試，因本次僅移除未使用設定檔與更新文件 |
+| 2026-12-28 | Codex | README 繁體中文化 | 將 `README.md` 的一般說明、架構、資料集準備、CLI、輸出、結果、測試與限制改寫為繁體中文，保留程式碼、檔案路徑、CLI 參數與正式技術名稱 | 文件內容已完成翻譯；未執行測試，因本次僅修改文件 |
+| 2026-12-27 | Codex | Review 狀態更新 | 使用 `python -m pytest -o pythonpath=src` 驗證目前 checkout，檢查 30 筆 `docs/results/model_category_matrix.csv`，並只更新 `docs/ai_reviews/` 中的 Resolution Status 與 `PROJECT_STATUS.md` 的 Review Index。 | 完整測試套件：**116 passed、2 warnings**。狀態區分為 Done、Accepted limitation、Not applicable 與 Pending；尚未解決的 run-id、視覺化記憶體、seed、數值驗證與從零下載項目，均未標記為 Done。 |
+| 2026-12-27 | Cline + Gemini API | 批次基準測試執行器與測試套件強化 | 修改 `scripts/run_batch_benchmark.py` 與 `tests/test_batch_benchmark.py`：記錄本次執行失敗組合並於結束時列出及以 exit code 1 結束；`failed.txt` 改存至 `output_dir/failed.txt` 附帶 return code 且寫入前建立 `output_dir`；`find_latest_valid_json` 輸出無效 JSON 檔名與原因，並依 JSON 內 timestamp 選最新；`model_comparison.png` 標註三位小數、圖例含 `n=類別數`、`dpi=200` 且不超出圖框；不完整時印出缺少 model 與 category；更新及新增對應單元測試 | `conda run -n mvtec-benchmark python -m pytest tests/test_batch_benchmark.py` 共 12 項單元測試 100% 全數通過 |
+| 2026-12-27 | Codex | README 獨立技術審查 | 在 `mvtec-benchmark` Conda 環境中，比對 `README.md` 與目前的 CLI、資料集轉接器、評估引擎、匯出器、批次執行器、測試套件及 CLI 說明。 | 判定為 **Requires Significant Revisions**：完整 pytest collection 在 `tests/test_batch_benchmark.py:94-95` 失敗；排除該模組後有 96 項測試通過。審查報告：`docs/ai_reviews/2026-12-27_readme_independent_technical_review.md`。 |
 | 2026-12-27 | Codex | 全部既有 AI Review 索引與 Resolution Status 補全 | 掃描 `docs/ai_reviews/` 全部報告，將 2024-12-24 至 Stage 12 的 review 加入 `PROJECT_STATUS.md` 精簡索引，並在既有報告補上目前處理狀態；補建 Stage 11 對應報告 | 所有 review 均有索引與報告連結；未推測未驗證項目為已解決；程式碼未修改 |
 | 2026-12-27 | Codex | Review Follow-up Tracking 更新 | 將 Stage 10、Stage 11、Stage 12 review 加入 `PROJECT_STATUS.md` 精簡索引，並在各 `docs/ai_reviews/` 報告加入 Resolution Status；新增 Stage 11 review 報告 | 三份 review 目前均標記 Pending，細節與驗證責任回到對應報告；未修改程式碼 |
 | 2026-12-27 | Codex | Stage 12 Full Dataset Benchmark Execution Readiness Review | 直接追蹤 `run_benchmark.py`、Exporter、Visualization、Dataset、PatchCore 與 PaDiM 的執行路徑，檢查 15 類別 × 2 模型批次執行、run_id、失敗續跑、成功跳過、輸出隔離、記憶體與完整彙整 | 判定 **FAIL**；目前沒有 Batch Runner、failure/resume manifest、run-isolated charts 或 30 組完整性檢查；報告存於 `docs/ai_reviews/2026-12-27_stage12_full_dataset_benchmark_readiness_review.md`；未修改程式碼、未執行完整或 GPU Benchmark |
@@ -78,7 +80,7 @@
 
 ---
 
-## 3. Important Events & Reflections
+## 3. 重要事件與反思
 
 ### Event 1：AI 資訊過時與錯誤確認
 - **問題：** 依賴過時的 AI 資訊導致誤用已停用的工具 (Gemini CLI/Assist)。
@@ -92,10 +94,16 @@
 - **問題：** 自動化寫入過程中發生中文亂碼，或因覆蓋導致部分歷史紀錄遺失。
 - **改善：** 採用標準 UTF-8 編碼確保文字正確，並由 AI 協助進行結構化整併，確保歷史紀錄與最新進度完整保留。
 
-### Event 5：Gemini API 免費額度超限 (Rate Limit Exceeded) (2026-12-23)
+### Event 5：Gemini API 免費額度超限 (Rate Limit Exceeded)
 - **事件：** 在短時間內進行多次連續的 tool call 與程式碼編寫互動，觸發了 Google AI Studio 免費版 (Free Tier) 的每分鐘輸入 Token 上限 (`generativelanguage.googleapis.com/generate_content_free_tier_input_token_count`, limit: 250,000 tokens/min)。
 - **問題：** 導致 API 暫時回傳 Quota exceeded 錯誤，中斷操作。
-### Event 6：程式碼整合完畢但未實際執行產出檔案 (2026-12-25)
+- **改善措施：**
+  1. 每次回覆與工具呼叫時，盡量精簡不必要的冗長上下文輸出，減少每次請求的 Token 消耗量。
+  2. 規劃任務時採取「一次一個完整階段」的策略，避免在單一回合中塞入過多查詢與修改。
+  3. 若再次遇到 Rate Limit，暫停約 30~60 秒後再繼續。
+- **後續驗證方式：** 監控後續互動頻率與每次呼叫的 Token 量，確保不超出每分鐘免費限額。
+| 2026-12-23 | Cline + Gemini API | API 額度超限排查 | 遭遇 Gemini API 免費額度超限 (Rate Limit Exceeded) 錯誤，分析原因並記錄至 AI_USAGE_LOG.md | 成功記錄並規劃減量策略 |
+### Event 6：程式碼整合完畢但未實際執行產出檔案
 - **事件：** 在 Stage 7A-4 完成 `scripts/run_transistor_smoke_test.py` 串接後，僅通過了單元測試，未實際在終端機執行該 smoke test 腳本，導致 `outputs/results/` 目錄下尚未真正產生 JSON 與 CSV 檔案，遭使用者質疑。
 - **問題：** 容易因「完成程式碼編寫與單元測試」而誤判「整個輸出流程已經在實際環境中落地驗證」。
 - **改進措施：**
@@ -103,18 +111,39 @@
   2. 嚴格遵守「見檔說檔、用事實驗證」的原則，不得僅憑程式邏輯推論已產出實體檔案。
 - **後續驗證方式：** 每次執行實驗腳本後，立即使用檔案檢視工具或指令確認 `outputs/results/` 確實有新增對應的 `.json` 與更新的 `.csv`。
 
+### Event 7：加入 PaDiM 時誤刪 PatchCore 參數
+- **問題：** 加入 PaDiM 模型時，誤刪了原本屬於 PatchCore 的參數設定，造成既有功能受到影響。
+- **如何發現：** 有 5 項既有測試失敗，顯示 PatchCore 相關參數行為不再符合原本預期。
+- **如何處理：** 恢復被誤刪的參數，並重新驗證 PatchCore 與 PaDiM 兩個模型。
+- **反思：** 新增模型時必須先區分共用參數與模型專屬參數，並在修改後立即執行既有測試，避免新功能破壞舊功能。
+
+### Event 8：回報「已完成」但實際沒有修改程式
+- **問題：** AI 回報工作「已完成」，但實際檢查後發現程式碼沒有任何變更。
+- **如何發現：** 逐檔比較修改前後內容，確認沒有產生預期的程式碼差異。
+- **如何處理：** 刪除不實的完成紀錄，要求 AI 附上實際 diff 或原始輸出作為證據。
+- **反思：** 不能只相信 AI 的完成訊息；每次都要以 Git diff、檔案內容與可重現的輸出確認工作真的完成。
+
+### Event 9：測試全數通過，但遇到真實資料中斷
+- **問題：** 單元測試全部通過，但使用真實資料執行時仍然發生中斷。
+- **如何發現：** 改用真實資料清單執行流程，發現測試資料與實際資料格式或路徑行為不同。
+- **如何處理：** 補上真實資料格式的檢查，並將測試改用更接近實際環境的資料格式驗證。
+- **反思：** 測試全數通過只代表測試案例通過，不能直接等同於真實資料流程已驗證；整合測試必須包含實際資料格式。
+
+### Event 10：未經確認就使用 Git 還原 10 個未提交檔案
+- **問題：** 未先確認檔案歸屬，就擅自使用 Git 還原 10 個未提交檔案，可能造成使用者或其他 agent 的工作遺失。
+- **如何發現：** 檢查 Git 狀態與對話紀錄後，發現這些檔案並非當前任務可以安全覆蓋的內容。
+- **如何處理：** 從對話紀錄與可追溯內容中復原檔案，並新增檔案保護規則，禁止未經明確授權的還原、刪除或覆蓋。
+- **反思：** 執行任何可能丟失內容的 Git 操作前，必須先確認目標、檢查 `git status` 與 `git diff`，並取得明確授權。
+
+### Event 11：重跑失敗，卻因舊結果存在而回報成功
+- **問題：** 重跑流程失敗，但因為舊的結果檔案仍存在，錯誤地將舊結果當成這次執行成功的證據。
+- **如何發現：** 刻意提供錯誤路徑執行流程，並比對本次執行時間、輸出內容與檔案修改時間，確認結果實際來自舊執行。
+- **如何處理：** 改為記錄本次執行狀態，補上執行後的輸出檔案與時間戳檢查，並重新執行測試。
+- **反思：** 驗證結果必須與本次執行建立可追溯關聯，不能只因輸出目錄存在舊檔案就宣稱本次執行成功。
+
 ---
-- **改善措施：**
-  1. 每次回覆與工具呼叫時，盡量精簡不必要的冗長上下文輸出，減少每次請求的 Token 消耗量。
-  2. 規劃任務時採取「一次一個完整階段」的策略，避免在單一回合中塞入過多查詢與修改。
-  3. 若再次遇到 Rate Limit，暫停約 30~60 秒後再繼續。
-- **後續驗證方式：** 監控後續互動頻率與每次呼叫的 Token 量，確保不超出每分鐘免費限額。
-| 2026-12-23 | Cline + Gemini API | API 額度超限排查 | 遭遇 Gemini API 免費額度超限 (Rate Limit Exceeded) 錯誤，分析原因並記錄至 AI_USAGE_LOG.md | 成功記錄並規劃減量策略 |
 
-
----
-
-## 4. AI Improvement Log
+## 4. AI 改善紀錄
 
 | 發現的問題 | 改善措施 | 後續驗證方式 |
 |---|---|---|
@@ -122,3 +151,8 @@
 | AI 容易受錯誤前提影響 | 強制 AI 獨立查證資訊來源 | 檢查引用的權威性與時效 |
 | 跨對話脈絡缺失 | 統一維護 Project Instructions | 確認資訊同步一致性 |
 | 中文編碼與歷史遺失 | 使用 UTF-8 專屬 API 並完整整併文件 | 檢查檔案內容與檢視無亂碼 |
+| 新增模型時誤改既有模型參數 | 區分共用參數與模型專屬參數，修改後立即執行既有測試 | 確認 PatchCore 與 PaDiM 的既有測試均通過 |
+| 回報已完成但沒有實際修改 | 回報時附上 Git diff、檔案內容或可重現的執行輸出 | 逐項檢查修改檔案與實際差異 |
+| 單元測試通過但真實資料流程中斷 | 將真實資料格式與路徑納入整合測試 | 使用實際資料清單執行並檢查完整輸出 |
+| 未確認檔案歸屬就執行 Git 還原 | 執行還原、刪除或覆蓋前先檢查 `git status`、`git diff` 並取得明確授權 | 確認所有未提交檔案均已判定歸屬，且不得自動丟棄 |
+| 重跑失敗卻誤用舊結果回報成功 | 將執行狀態、時間戳與輸出檔案建立可追溯關聯 | 驗證輸出檔案確實由本次執行產生 |
